@@ -1,0 +1,1707 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bài tập Web API RBAC — Phan Hoàng Vũ 20235462</title>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #e11d48;
+      --primary-dark: #be123c;
+      --accent: #f97316;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --soft: #f8fafc;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Be Vietnam Pro", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 15px;
+    }
+    .page { max-width: 1040px; margin: 0 auto; padding: 40px 16px 60px; }
+
+    /* Cover */
+    .cover {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff; border-radius: 20px; padding: 36px 32px;
+      box-shadow: 0 12px 30px rgba(225, 29, 72, 0.25);
+    }
+    .cover .tag {
+      display: inline-block; font-size: 12px; font-weight: 600; letter-spacing: .8px;
+      text-transform: uppercase; background: rgba(255,255,255,.2); padding: 4px 12px; border-radius: 999px;
+    }
+    .cover h1 { margin: 14px 0 6px; font-size: 30px; line-height: 1.25; }
+    .cover p { margin: 0; opacity: .92; }
+    .meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-top: 24px; }
+    .meta div { background: rgba(255,255,255,.14); border-radius: 12px; padding: 10px 14px; font-size: 14px; }
+    .meta span { display: block; font-size: 11.5px; opacity: .8; text-transform: uppercase; letter-spacing: .5px; }
+    .cover-actions { margin-top: 22px; display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn { display: inline-block; text-decoration: none; font-weight: 600; font-size: 14px; padding: 10px 20px; border-radius: 999px; transition: transform .15s; }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-light { background: #fff; color: var(--primary-dark); }
+    .btn-ghost { border: 1.5px solid rgba(255,255,255,.6); color: #fff; }
+
+    /* TOC */
+    .toc { background: var(--card); border-radius: 16px; padding: 20px 24px; margin: 24px 0; box-shadow: 0 4px 16px rgba(15,23,42,.05); }
+    .toc h2 { margin: 0 0 8px; font-size: 16px; }
+    .toc ol { margin: 0; padding-left: 20px; }
+    .toc ol ol { margin-top: 4px; }
+    .toc a { color: var(--primary-dark); text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+
+    /* Part headers */
+    .part {
+      margin: 36px 0 16px; padding: 0 4px; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
+    }
+    .part h2 { margin: 0; font-size: 24px; }
+    .part span { color: var(--muted); font-size: 14px; }
+
+    /* Sections */
+    section { background: var(--card); border-radius: 16px; padding: 26px 28px; margin-bottom: 20px; box-shadow: 0 4px 16px rgba(15,23,42,.05); }
+    section > h2 { margin: 0 0 14px; font-size: 20px; display: flex; align-items: center; gap: 10px; }
+    section > h2 .num {
+      flex: none; min-width: 34px; height: 30px; padding: 0 6px; border-radius: 9px; background: #ffe4e6;
+      color: var(--primary-dark); font-size: 13px; display: grid; place-items: center;
+    }
+    section h3 { font-size: 16.5px; margin: 26px 0 8px; }
+    section h4 { font-size: 15px; margin: 18px 0 6px; }
+    ul, ol { padding-left: 20px; }
+    li { margin-bottom: 4px; }
+    code {
+      font-family: "JetBrains Mono", Consolas, monospace; font-size: 12.8px;
+      background: #fff1f2; color: var(--primary-dark); padding: 1px 6px; border-radius: 5px;
+    }
+    pre {
+      background: var(--code-bg); color: var(--code-text); border-radius: 12px;
+      padding: 14px 18px; overflow-x: auto; font-size: 12.8px; line-height: 1.6; margin: 8px 0 0;
+    }
+    pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+    .c { color: #64748b; } .k { color: #c084fc; } .s { color: #86efac; } .h { color: #7dd3fc; } .st { color: #fbbf24; font-weight: 600; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 9px 12px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: var(--soft); color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: .5px; white-space: nowrap; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; margin-top: 10px; }
+    .table-wrap tr:last-child td { border-bottom: none; }
+    td.nowrap, .nowrap { white-space: nowrap; }
+    tr.group td { background: #fff7ed; font-weight: 700; color: #9a3412; font-size: 13px; }
+    .matrix td, .matrix th { text-align: center; }
+    .matrix td:first-child, .matrix th:first-child, .matrix td:nth-child(2), .matrix th:nth-child(2) { text-align: left; }
+    .yes { color: #059669; font-weight: 700; }
+    .no { color: #cbd5e1; }
+    .scoped { color: #d97706; font-weight: 700; }
+
+    /* HTTP method pills */
+    .m { display: inline-block; font-family: "JetBrains Mono", Consolas, monospace; font-size: 11.5px; font-weight: 700; padding: 1px 8px; border-radius: 6px; min-width: 58px; text-align: center; }
+    .m-get { background: #d1fae5; color: #047857; }
+    .m-post { background: #dbeafe; color: #1d4ed8; }
+    .m-put { background: #fef3c7; color: #b45309; }
+    .m-patch { background: #ede9fe; color: #6d28d9; }
+    .m-delete { background: #fee2e2; color: #b91c1c; }
+    .sc { font-family: "JetBrains Mono", Consolas, monospace; font-weight: 700; font-size: 12.5px; }
+    .sc-2 { color: #047857; } .sc-3 { color: #0369a1; } .sc-4 { color: #b45309; } .sc-5 { color: #b91c1c; }
+
+    /* Severity */
+    .sev { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 10px; border-radius: 999px; text-transform: uppercase; letter-spacing: .4px; white-space: nowrap; }
+    .sev-crit { background: #7f1d1d; color: #fff; }
+    .sev-high { background: #fee2e2; color: #b91c1c; }
+    .sev-med { background: #fef3c7; color: #b45309; }
+    .sev-low { background: #e2e8f0; color: #475569; }
+
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 12px; }
+    .stats div { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+    .stats strong { display: block; font-size: 26px; line-height: 1.1; }
+    .stats span { font-size: 13px; color: var(--muted); }
+
+    .issue { border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; margin-top: 12px; }
+    .issue h4 { margin: 0 0 8px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 15px; }
+    .issue .id { font-family: "JetBrains Mono", Consolas, monospace; font-size: 12px; color: var(--muted); }
+    .issue dl { margin: 0; display: grid; grid-template-columns: 120px 1fr; gap: 6px 14px; font-size: 14px; }
+    .issue dt { font-weight: 600; color: var(--muted); }
+    .issue dd { margin: 0; }
+    .issue.crit { border-left: 4px solid #7f1d1d; }
+    .issue.high { border-left: 4px solid #ef4444; }
+    .issue.med { border-left: 4px solid #f59e0b; }
+    .issue.low { border-left: 4px solid #94a3b8; }
+
+    .figure { border: 1px solid var(--border); border-radius: 14px; background: var(--soft); padding: 18px; margin-top: 12px; overflow-x: auto; }
+    .figure svg { display: block; width: 100%; height: auto; min-width: 760px; }
+    .caption { text-align: center; color: var(--muted); font-size: 13px; margin-top: 8px; }
+
+    .note { background: #fff1f2; border-left: 4px solid var(--primary); border-radius: 8px; padding: 12px 16px; margin-top: 14px; font-size: 14px; }
+    .note.info { background: #eff6ff; border-color: #3b82f6; }
+
+    .ep { border: 1px solid var(--border); border-radius: 14px; margin-top: 22px; overflow: hidden; }
+    .ep-head { background: var(--soft); padding: 14px 18px; border-bottom: 1px solid var(--border); }
+    .ep-head .line { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .ep-head .path { font-family: "JetBrains Mono", Consolas, monospace; font-weight: 600; font-size: 14px; }
+    .ep-head .title { font-weight: 700; font-size: 15.5px; margin: 0 0 6px; }
+    .ep-head .perm { font-size: 13px; color: var(--muted); margin-top: 6px; }
+    .ep-body { padding: 4px 18px 18px; }
+    .ep-body h4 { font-size: 13px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); margin: 16px 0 4px; }
+
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+    footer { text-align: center; color: var(--muted); font-size: 13.5px; margin-top: 28px; }
+    footer a { color: var(--primary-dark); }
+
+    @media (max-width: 720px) {
+      .cover { padding: 28px 20px; }
+      .cover h1 { font-size: 24px; }
+      section { padding: 20px 16px; }
+      .issue dl { grid-template-columns: 1fr; gap: 2px; }
+      .issue dd { margin-bottom: 6px; }
+      .two { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <header class="cover">
+    <span class="tag">Bài tập tình huống · Web API</span>
+    <h1>Hệ thống Quản lý Người dùng &amp; Phân quyền theo vai trò (RBAC)</h1>
+    <p>Nhiệm vụ 1: review bản thiết kế API có lỗi của nhóm 07. Nhiệm vụ 2: thiết kế đặc tả Web API cho IAM Portal của Trường Đại học X.</p>
+    <div class="meta">
+      <div><span>Sinh viên</span><strong>Phan Hoàng Vũ</strong></div>
+      <div><span>MSSV</span><strong>20235462</strong></div>
+      <div><span>Học kỳ</span><strong>2026.1</strong></div>
+      <div><span>Chủ đề</span><strong>REST · HTTP · CORS · RBAC</strong></div>
+    </div>
+    <div class="cover-actions">
+      <a class="btn btn-light" href="#nv1">Nhiệm vụ 1 – Review</a>
+      <a class="btn btn-light" href="#nv2">Nhiệm vụ 2 – Thiết kế</a>
+      <a class="btn btn-ghost" href="../" target="_top">← Về trang chủ</a>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <h2>Nội dung</h2>
+    <ol>
+      <li><a href="#nv1">Nhiệm vụ 1 – Review thiết kế của nhóm 07</a>
+        <ol>
+          <li><a href="#r-sec">Bảo mật, xác thực &amp; phân quyền</a></li>
+          <li><a href="#r-http">Mã trạng thái HTTP &amp; xử lý lỗi</a></li>
+          <li><a href="#r-uri">URI, HTTP method &amp; CORS</a></li>
+          <li><a href="#r-data">Mô hình dữ liệu &amp; biểu diễn JSON</a></li>
+          <li><a href="#r-other">Hiệu năng, quy tắc nghiệp vụ &amp; code frontend</a></li>
+        </ol>
+      </li>
+      <li><a href="#nv2">Nhiệm vụ 2 – Đặc tả API IAM Portal</a>
+        <ol>
+          <li><a href="#d1">Tài nguyên và sơ đồ quan hệ</a></li>
+          <li><a href="#d2">Quy ước chung</a></li>
+          <li><a href="#d3">Danh mục quyền và ma trận vai trò – quyền</a></li>
+          <li><a href="#d4">Bảng tổng hợp endpoint</a></li>
+          <li><a href="#d5">Đặc tả chi tiết 10 endpoint</a></li>
+          <li><a href="#d6">CORS, giới hạn tần suất, cache</a></li>
+          <li><a href="#d7">Ánh xạ quy tắc nghiệp vụ BR-01 → BR-09</a></li>
+        </ol>
+      </li>
+    </ol>
+  </nav>
+
+  <!-- ===================================================================== -->
+  <!--                        NHIỆM VỤ 1 — REVIEW                            -->
+  <!-- ===================================================================== -->
+  <div class="part" id="nv1">
+    <h2>Nhiệm vụ 1 – Review</h2>
+    <span>Đặc tả API hệ thống quản lý user và phân quyền – Nhóm 07</span>
+  </div>
+
+  <section>
+    <h2><span class="num">1.0</span>Tổng quan kết quả review</h2>
+    <p>Bản thiết kế của nhóm 07 có <strong>40 vấn đề</strong>. Mỗi vấn đề ghi: vị trí trong tài liệu, mô tả, nguyên tắc bị vi phạm, hậu quả và cách sửa. Mức độ được xếp theo tác động thực tế:</p>
+    <ul>
+      <li><span class="sev sev-crit">Nghiêm trọng</span> kẻ tấn công chiếm được quyền quản trị, lấy được mật khẩu hoặc sửa/xóa dữ liệu người khác.</li>
+      <li><span class="sev sev-high">Cao</span> lộ thông tin, vi phạm quy tắc nghiệp vụ, hoặc hệ thống sập khi dữ liệu lớn.</li>
+      <li><span class="sev sev-med">Trung bình</span> sai nguyên tắc REST/HTTP, khiến client khó dùng và khó bảo trì.</li>
+      <li><span class="sev sev-low">Thấp</span> thiếu nhất quán về đặt tên, định dạng.</li>
+    </ul>
+    <div class="stats">
+      <div><strong style="color:#7f1d1d">10</strong><span>Nghiêm trọng</span></div>
+      <div><strong style="color:#b91c1c">14</strong><span>Cao</span></div>
+      <div><strong style="color:#b45309">13</strong><span>Trung bình</span></div>
+      <div><strong style="color:#475569">3</strong><span>Thấp</span></div>
+    </div>
+    <div class="note">Gốc rễ của phần lớn lỗi: nhóm 07 <strong>tin vào client</strong> (role lấy từ header, ẩn nút thay cho kiểm tra quyền, client tự truyền <code>id</code> của mình) và <strong>né lỗi thay vì sửa lỗi</strong> (CORS chặn PUT/DELETE thì chuyển sang GET/POST, lỗi thì trả 200).</div>
+  </section>
+
+  <!-- ===== A. Security ===== -->
+  <section id="r-sec">
+    <h2><span class="num">A</span>Bảo mật, xác thực &amp; phân quyền</h2>
+
+    <div class="issue crit">
+      <h4><span class="id">#01</span><span class="sev sev-crit">Nghiêm trọng</span>Phân quyền dựa vào header <code>X-User-Role</code> do client gửi</h4>
+      <dl>
+        <dt>Vị trí</dt><dd>Mục 1 – Phân quyền (đoạn code kiểm tra <code>req.headers["x-user-role"]</code>); mục 4 – <code>loadUsers()</code></dd>
+        <dt>Mô tả</dt><dd>Backend quyết định quyền dựa trên giá trị header do frontend đọc từ <code>localStorage</code> rồi gửi lên.</dd>
+        <dt>Vi phạm</dt><dd>Không bao giờ tin dữ liệu từ client. Danh tính và quyền phải được server suy ra từ token đã xác thực.</dd>
+        <dt>Hậu quả</dt><dd>Bất kỳ ai, kể cả chưa đăng nhập, chỉ cần gửi <code>X-User-Role: admin</code> (bằng curl/Postman hoặc sửa localStorage) là có toàn quyền quản trị.</dd>
+        <dt>Cách sửa</dt><dd>Bỏ header này. Server xác thực <code>Authorization: Bearer &lt;token&gt;</code>, lấy <code>userId</code> từ token, tra vai trò và quyền hiệu lực trong DB/cache, rồi kiểm tra <strong>quyền</strong> cụ thể (vd. <code>users:delete</code>) bằng một middleware dùng chung, không viết lại trong từng handler.</dd>
+      </dl>
+    </div>
+
+    <div class="issue crit">
+      <h4><span class="id">#02</span><span class="sev sev-crit">Nghiêm trọng</span>"Ẩn nút trên giao diện" được coi là biện pháp phân quyền</h4>
+      <dl>
+        <dt>Vị trí</dt><dd>Mục 1 – "Với user thường, frontend ẩn các nút quản trị nên user không thể gọi các API này"</dd>
+        <dt>Mô tả</dt><dd>Nhóm coi việc ẩn UI là đủ để ngăn người dùng gọi API quản trị.</dd>
+        <dt>Vi phạm</dt><dd>Security through obscurity. Mọi kiểm tra quyền phải nằm ở backend, cho từng request.</dd>
+        <dt>Hậu quả</dt><dd>Người dùng chỉ cần mở DevTools → Network để thấy URL, rồi gọi trực tiếp. Mọi API quản trị coi như công khai.</dd>
+        <dt>Cách sửa</dt><dd>Ẩn nút chỉ để cải thiện trải nghiệm. Backend luôn kiểm tra quyền và trả <code>403</code> nếu thiếu quyền.</dd>
+      </dl>
+    </div>
+
+    <div class="issue crit">
+      <h4><span class="id">#03</span><span class="sev sev-crit">Nghiêm trọng</span>Đăng nhập bằng GET, mật khẩu nằm trên query string</h4>
+      <dl>
+        <dt>Vị trí</dt><dd>API #1 – <code>GET /api/login?email=...&amp;password=S3cure!Passw0rd</code></dd>
+        <dt>Mô tả</dt><dd>Thông tin đăng nhập được gửi qua URL.</dd>
+        <dt>Vi phạm</dt><dd>GET phải là safe method và không mang dữ liệu nhạy cảm. Đăng nhập tạo ra trạng thái mới (token) nên phải dùng POST.</dd>
+        <dt>Hậu quả</dt><dd>Mật khẩu bị ghi vào access log của server/proxy/load balancer, lịch sử trình duyệt, bookmark, header <code>Referer</code>. Trình duyệt có thể prefetch hoặc cache URL đăng nhập.</dd>
+        <dt>Cách sửa</dt><dd><code>POST /v1/auth/login</code>, thông tin đăng nhập nằm trong body JSON, response có <code>Cache-Control: no-store</code>.</dd>
+      </dl>
+    </div>
+
+    <div class="issue crit">
+      <h4><span class="id">#04</span><span class="sev sev-crit">Nghiêm trọng</span>Token truyền qua tham số <code>?token=</code> trên URL</h4>
+      <dl>
+        <dt>Vị trí</dt><dd>Mục 1 – Đăng nhập; API #2, #3, #4, #7; mục 4 – code frontend</dd>
+        <dt>Mô tả</dt><dd>Token truy cập được gắn vào URL "cho tiện test bằng trình duyệt".</dd>
+        <dt>Vi phạm</dt><dd>Quy ước Bearer token (RFC 6750): token gửi trong header <code>Authorization</code>, không nằm trong URL.</dd>
+        <dt>Hậu quả</dt><dd>Token bị lộ qua log, lịch sử, Referer, ảnh chụp màn hình. Ai có token là mạo danh được chủ token.</dd>
+        <dt>Cách sửa</dt><dd><code>Authorization: Bearer eyJ...</code>. Để test thì dùng Postman/curl, không đổi thiết kế cho tiện test.</dd>
+      </dl>
+    </div>
+
+    <div class="issue crit">
+      <h4><span class="id">#05</span><span class="sev sev-crit">Nghiêm trọng</span>Dùng HTTP thay vì HTTPS</h4>
+      <dl>
+        <dt>Vị trí</dt><dd>Mục 1 – <code>http://iam-app.com/api/</code>; mục 4 – các URL <code>http://</code></dd>
+        <dt>Mô tả</dt><dd>API chạy trên HTTP không mã hóa.</dd>
+        <dt>Vi phạm</dt><dd>Yêu cầu phi chức năng: "Chỉ dùng HTTPS".</dd>
+        <dt>Hậu quả</dt><dd>Mật khẩu, token, dữ liệu cá nhân bị đọc trộm hoặc sửa trên đường truyền (Wi-Fi công cộng, mạng nội bộ).</dd>
+        <dt>Cách sửa</dt><dd><code>https://api.iam.example.edu.vn/v1</code>, bật HSTS, chuyển hướng hoặc từ chối mọi request HTTP.</dd>
+      </dl>
+    </div>
+
+    <div class="issue crit">
+      <h4><span class="id">#06</span><span class="sev sev-crit">Nghiêm trọng</span>Response trả về <code>password</code> (hash) và <code>salt</code></h4>
+      <dl>
+        <dt>Vị trí</dt><dd>Mục 2 – cấu trúc User; API #1 (response đăng nhập); API #3, #10 (danh sách user đầy đủ trường)</dd>
+        <dt>Mô tả</dt><dd>API trả nguyên bản ghi trong DB, gồm cả hash mật khẩu và salt.</dd>
+        <dt>Vi phạm</dt><dd>Nguyên tắc tối thiểu dữ liệu. Biểu diễn tài nguyên (representation) phải tách khỏi cấu trúc lưu trữ.</dd>
+        <dt>Hậu quả</dt><dd>Ai xem được danh sách user là lấy được 50.000 hash, có thể bẻ khóa offline. Với mật khẩu yếu như <code>"123"</code> thì mất vài giây.</dd>
+        <dt>Cách sửa</dt><dd>Dùng DTO/serializer với danh sách trường cho phép (allow-list). Không bao giờ trả <code>passwordHash</code>, <code>salt</code>. (bcrypt đã tự chứa salt, không cần cột riêng.)</dd>
+      </dl>
+    </div>
+
+    <div class="issue crit">
+      <h4><span class="id">#07</span><span class="sev sev-crit">Nghiêm trọng</span>Cập nhật user cho phép ghi đè mọi trường (mass assignment) và sửa user bất kỳ</h4>
+      <dl>
+        <dt>Vị trí</dt><dd>API #6 – <code>UPDATE users SET ? WHERE id = body.id</code>, "người dùng thường cũng dùng API này"</dd>
+        <dt>Mô tả</dt><dd>Toàn bộ body được ghi vào DB, kể cả <code>role</code>, <code>is_active</code>, <code>password</code>. <code>id</code> lấy từ body nên client chọn được user cần sửa.</dd>
+        <dt>Vi phạm</dt><dd>Mass assignment (OWASP API3) và Broken Object Level Authorization (OWASP API1).</dd>
+        <dt>Hậu quả</dt><dd>Thành viên thường gửi <code>{"id": 5, "role": "admin"}</code> là thành admin. Đổi <code>id</code> là sửa được mật khẩu của người khác, kể cả admin, và chiếm tài khoản.</dd>
+        <dt>Cách sửa</dt><dd>Tách hai API: <code>PATCH /v1/me</code> (chỉ <code>fullName</code>, <code>phone</code>) và <code>PATCH /v1/users/{id}</code> (cần <code>users:update</code>). <code>id</code> nằm trên path. Mỗi API có allow-list trường riêng; trường lạ trả <code>400</code>. Vai trò, trạng thái, mật khẩu có endpoint riêng.</dd>
+      </dl>
+    </div>
+
+    <div class="issue crit">
+      <h4><span class="id">#08</span><span class="sev sev-crit">Nghiêm trọng</span>IDOR: ai cũng xem được hồ sơ của bất kỳ user nào</h4>
+      <dl>
+        <dt>Vị trí</dt><dd>API #4 – <code>GET /api/getUserById?id=5</code>, "frontend truyền id của user đang đăng nhập. Mọi user đã đăng nhập đều gọi được"</dd>
+        <dt>Mô tả</dt><dd>Trang "Hồ sơ của tôi" dựa vào <code>id</code> do client tự gửi, server không kiểm tra người gọi có phải chủ hồ sơ hay không.</dd>
+        <dt>Vi phạm</dt><dd>Broken Object Level Authorization. Danh tính phải lấy từ token, không lấy từ tham số.</dd>
+        <dt>Hậu quả</dt><dd>Đổi <code>id=1,2,3…</code> để duyệt toàn bộ hồ sơ, kèm hash mật khẩu (#06).</dd>
+        <dt>Cách sửa</dt><dd><code>GET /v1/me</code> cho hồ sơ của chính mình (server tự lấy id từ token). <code>GET /v1/users/{id}</code> yêu cầu quyền <code>users:read</code>.</dd>
+      </dl>
+    </div>
+
+    <div class="issue crit">
+      <h4><span class="id">#09</span><span class="sev sev-crit">Nghiêm trọng</span>Manager gán được mọi vai trò, kể cả Admin</h4>
+      <dl>
+        <dt>Vị trí</dt><dd>API #15 – "Bất kỳ ai có role manager đều gán được mọi role, kể cả Admin"</dd>
+        <dt>Mô tả</dt><dd>Không kiểm tra người gán có đủ các quyền chứa trong vai trò được gán hay không.</dd>
+        <dt>Vi phạm</dt><dd>BR-02 – không ai được cấp quyền mà bản thân không có. Nguyên tắc least privilege.</dd>
+        <dt>Hậu quả</dt><dd>Leo thang đặc quyền: manager tự gán (hoặc gán cho tài khoản phụ) vai trò Admin.</dd>
+        <dt>Cách sửa</dt><dd>Khi gán vai trò R: yêu cầu quyền <code>users:assign-roles</code> và <code>permissions(R) ⊆ effectivePermissions(actor)</code>; nếu không thỏa thì trả <code>403 PRIVILEGE_ESCALATION</code>.</dd>
+      </dl>
+    </div>
+
+    <div class="issue crit">
+      <h4><span class="id">#10</span><span class="sev sev-crit">Nghiêm trọng</span>Không giới hạn số lần đăng nhập sai</h4>
+      <dl>
+        <dt>Vị trí</dt><dd>API #1 – "Không giới hạn số lần đăng nhập để người dùng không bị phiền"</dd>
+        <dt>Mô tả</dt><dd>Không có chặn tạm thời, không có rate limit.</dd>
+        <dt>Vi phạm</dt><dd>BR-09 (sai quá 5 lần trong 15 phút bị tạm chặn); yêu cầu phi chức năng về giới hạn tần suất.</dd>
+        <dt>Hậu quả</dt><dd>Brute force / credential stuffing không giới hạn. Kết hợp với #18 (lộ email tồn tại) thì càng dễ.</dd>
+        <dt>Cách sửa</dt><dd>Đếm số lần sai theo tài khoản và theo IP. Quá 5 lần/15 phút trả <code>429 LOGIN_TEMPORARILY_BLOCKED</code> kèm <code>Retry-After</code>. Ghi nhật ký mọi lần thất bại (BR-08).</dd>
+      </dl>
+    </div>
+
+    <div class="issue high">
+      <h4><span class="id">#11</span><span class="sev sev-high">Cao</span>Lưu người dùng hiện tại trong session phía server (stateful)</h4>
+      <dl>
+        <dt>Vị trí</dt><dd>Mục 1 – <code>req.session.currentUser</code></dd>
+        <dt>Mô tả</dt><dd>Vừa phát token vừa giữ session trên server để biết "ai đang gọi".</dd>
+        <dt>Vi phạm</dt><dd>Ràng buộc Stateless của REST: mỗi request phải tự mang đủ thông tin để xử lý.</dd>
+        <dt>Hậu quả</dt><dd>Khó mở rộng ngang (cần sticky session hoặc session store dùng chung). Hai nguồn danh tính (session và token) có thể lệch nhau. Session dựa trên cookie còn mở đường cho CSRF.</dd>
+        <dt>Cách sửa</dt><dd>Mỗi request gửi Bearer access token ngắn hạn. Server xác thực token rồi tra quyền hiện tại (có cache, xóa cache khi quyền thay đổi).</dd>
+      </dl>
+    </div>
+
+    <div class="issue high">
+      <h4><span class="id">#12</span><span class="sev sev-high">Cao</span>Token yếu, không có hạn dùng, không có cơ chế làm mới</h4>
+      <dl>
+        <dt>Vị trí</dt><dd>API #1 – <code>"token": "a1b2c3d4"</code>; không có API refresh</dd>
+        <dt>Mô tả</dt><dd>Token 8 ký tự hex (khoảng 4 tỷ giá trị), không nói thời hạn, thiếu chức năng làm mới token của FR-01.</dd>
+        <dt>Vi phạm</dt><dd>FR-01; nguyên tắc token phải ngẫu nhiên, đủ dài và có thời hạn.</dd>
+        <dt>Hậu quả</dt><dd>Đoán được token. Token bị lộ thì dùng được mãi mãi.</dd>
+        <dt>Cách sửa</dt><dd>Access token ký số (JWT) sống 15 phút. Refresh token ngẫu nhiên ≥ 256 bit, lưu dạng hash, xoay vòng mỗi lần dùng (<code>POST /v1/auth/refresh</code>), thu hồi khi đăng xuất.</dd>
+      </dl>
+    </div>
+
+    <div class="issue high">
+      <h4><span class="id">#13</span><span class="sev sev-high">Cao</span>Thu hồi quyền không có hiệu lực ngay</h4>
+      <dl>
+        <dt>Vị trí</dt><dd>Mục 1 – role lưu trong localStorage và session; API #8 (khóa user) không nói gì về phiên đang mở</dd>
+        <dt>Mô tả</dt><dd>Role được chụp lại lúc đăng nhập, sau đó không cập nhật.</dd>
+        <dt>Vi phạm</dt><dd>BR-07 – thu hồi vai trò/quyền phải có hiệu lực ngay; BR-09 – tài khoản bị khóa không dùng được.</dd>
+        <dt>Hậu quả</dt><dd>Người đã bị gỡ quyền Admin hoặc bị khóa vẫn thao tác được cho tới khi session hết hạn.</dd>
+        <dt>Cách sửa</dt><dd>Không nhúng quyền vào token. Mỗi request kiểm tra trạng thái tài khoản và quyền hiện tại (cache có version, tăng version khi gán/gỡ vai trò hoặc đổi quyền). Khóa user thì thu hồi toàn bộ refresh token.</dd>
+      </dl>
+    </div>
+
+    <div class="issue high">
+      <h4><span class="id">#14</span><span class="sev sev-high">Cao</span>Tạo user tự đặt được <code>role: "admin"</code>, không có chính sách mật khẩu</h4>
+      <dl>
+        <dt>Vị trí</dt><dd>API #5 – body <code>"password": "123", "role": "admin"</code></dd>
+        <dt>Mô tả</dt><dd>Không nói ai được gọi API này. Body tự chọn vai trò. Mật khẩu "123" được chấp nhận.</dd>
+        <dt>Vi phạm</dt><dd>BR-02; thiếu kiểm tra quyền; thiếu validate đầu vào.</dd>
+        <dt>Hậu quả</dt><dd>Tạo được tài khoản admin mới. Tài khoản có mật khẩu yếu dễ bị chiếm.</dd>
+        <dt>Cách sửa</dt><dd>Yêu cầu <code>users:create</code>. Gán vai trò lúc tạo phải qua kiểm tra BR-02. Mật khẩu ≥ 12 ký tự, đủ loại ký tự, không nằm trong danh sách mật khẩu phổ biến. Bắt đổi mật khẩu ở lần đăng nhập đầu.</dd>
+      </dl>
+    </div>
+
+    <div class="issue med">
+      <h4><span class="id">#15</span><span class="sev sev-med">Trung bình</span>Thông báo lỗi đăng nhập tiết lộ email có tồn tại</h4>
+      <dl>
+        <dt>Vị trí</dt><dd>API #1 – "Email không tồn tại trong hệ thống" và "Sai mật khẩu"</dd>
+        <dt>Mô tả</dt><dd>Hai thông báo khác nhau cho hai trường hợp.</dd>
+        <dt>Vi phạm</dt><dd>Không làm lộ thông tin nội bộ (yêu cầu phi chức năng); chống dò tìm tài khoản (user enumeration).</dd>
+        <dt>Hậu quả</dt><dd>Kẻ tấn công lập được danh sách email hợp lệ để brute force hoặc phishing.</dd>
+        <dt>Cách sửa</dt><dd>Một thông báo chung: <code>401 INVALID_CREDENTIALS</code> "Email hoặc mật khẩu không đúng". Thời gian phản hồi của hai trường hợp như nhau.</dd>
+      </dl>
+    </div>
+
+    <div class="issue med">
+      <h4><span class="id">#16</span><span class="sev sev-med">Trung bình</span>Đăng xuất bằng GET và không thu hồi token</h4>
+      <dl>
+        <dt>Vị trí</dt><dd>API #2 – <code>GET /api/logout?token=...</code></dd>
+        <dt>Mô tả</dt><dd>Thao tác thay đổi trạng thái nhưng dùng GET. Không nói token có bị vô hiệu hóa hay không.</dd>
+        <dt>Vi phạm</dt><dd>GET phải safe; FR-01 (đăng xuất phải thực sự kết thúc phiên).</dd>
+        <dt>Hậu quả</dt><dd>Một thẻ <code>&lt;img src=".../logout"&gt;</code> có thể đăng xuất người dùng (CSRF). Token cũ vẫn dùng được sau khi "đăng xuất".</dd>
+        <dt>Cách sửa</dt><dd><code>POST /v1/auth/logout</code> → <code>204</code>. Thu hồi refresh token, xóa cookie.</dd>
+      </dl>
+    </div>
+  </section>
+
+  <!-- ===== B. HTTP status & errors ===== -->
+  <section id="r-http">
+    <h2><span class="num">B</span>Mã trạng thái HTTP &amp; xử lý lỗi</h2>
+
+    <div class="issue high">
+      <h4><span class="id">#17</span><span class="sev sev-high">Cao</span>Mọi API đều trả HTTP 200, kể cả khi lỗi</h4>
+      <dl>
+        <dt>Vị trí</dt><dd>Mục 1 – Quy ước response; API #1, #4 (không tìm thấy vẫn 200)</dd>
+        <dt>Mô tả</dt><dd>Thành công hay thất bại chỉ ghi trong body (<code>success</code>/<code>status</code>).</dd>
+        <dt>Vi phạm</dt><dd>Uniform Interface: mã trạng thái là một phần ngữ nghĩa của HTTP.</dd>
+        <dt>Hậu quả</dt><dd><code>fetch</code>/<code>axios</code> không phát hiện được lỗi (<code>res.ok</code> luôn true). Cache và CDN có thể lưu response lỗi. Hệ thống giám sát không đếm được tỉ lệ lỗi. Client phải đoán body có dạng nào.</dd>
+        <dt>Cách sửa</dt><dd>Dùng đúng mã: 200/201/204, 400, 401, 403, 404, 409, 412, 429, 500… (xem bảng ở <a href="#d2">mục 2.2</a>).</dd>
+      </dl>
+    </div>
+
+    <div class="issue med">
+      <h4><span class="id">#18</span><span class="sev sev-med">Trung bình</span>Thiếu quyền lại trả <code>401</code> thay vì <code>403</code></h4>
+      <dl>
+        <dt>Vị trí</dt><dd>Mục 1 – <code>res.status(401).json({ msg: "Không có quyền" })</code></dd>
+        <dt>Mô tả</dt><dd>Nhầm "chưa xác thực" với "không được phép".</dd>
+        <dt>Vi phạm</dt><dd>Ngữ nghĩa HTTP: 401 nghĩa là chưa có hoặc sai thông tin xác thực; 403 nghĩa là đã biết bạn là ai nhưng bạn không có quyền.</dd>
+        <dt>Hậu quả</dt><dd>Frontend thấy 401 sẽ xóa token và bắt đăng nhập lại, rơi vào vòng lặp đăng nhập vô ích.</dd>
+        <dt>Cách sửa</dt><dd>Token thiếu/sai/hết hạn → <code>401</code> + <code>WWW-Authenticate: Bearer</code>. Token hợp lệ nhưng thiếu quyền → <code>403 PERMISSION_DENIED</code>.</dd>
+      </dl>
+    </div>
+
+    <div class="issue high">
+      <h4><span class="id">#19</span><span class="sev sev-high">Cao</span>Lỗi trả về stack trace, câu SQL, đường dẫn file</h4>
+      <dl>
+        <dt>Vị trí</dt><dd>API #5 (<code>ER_DUP_ENTRY</code>, <code>stack</code>, <code>sql</code>, <code>/srv/iam-app/node_modules/...</code>); API #14 (<code>ER_ROW_IS_REFERENCED_2</code>)</dd>
+        <dt>Mô tả</dt><dd>Exception của DB/Node được trả thẳng cho client.</dd>
+        <dt>Vi phạm</dt><dd>Không làm lộ thông tin nội bộ (yêu cầu phi chức năng); OWASP API8 (Security Misconfiguration).</dd>
+        <dt>Hậu quả</dt><dd>Lộ hệ quản trị CSDL, tên bảng/cột, cấu trúc thư mục, thư viện đang dùng: đủ để kẻ tấn công lên kế hoạch SQLi hoặc khai thác lỗ hổng phiên bản.</dd>
+        <dt>Cách sửa</dt><dd>Middleware xử lý lỗi tập trung: lỗi nghiệp vụ dịch sang mã lỗi có nghĩa; lỗi không lường trước trả <code>500 INTERNAL_ERROR</code> kèm <code>requestId</code>. Chi tiết chỉ ghi vào log server.</dd>
+      </dl>
+    </div>
+
+    <div class="issue high">
+      <h4><span class="id">#20</span><span class="sev sev-high">Cao</span>Lỗi do client bị trả về <code>500</code></h4>
+      <dl>
+        <dt>Vị trí</dt><dd>API #5 – email trùng → 500; thiếu email → 500 "Cannot read properties of undefined"</dd>
+        <dt>Mô tả</dt><dd>Không validate đầu vào, để code crash rồi trả 500.</dd>
+        <dt>Vi phạm</dt><dd>4xx là lỗi phía client, 5xx là lỗi phía server. Dữ liệu trùng phải là <code>409</code>, dữ liệu sai/thiếu phải là <code>400</code>.</dd>
+        <dt>Hậu quả</dt><dd>Frontend không biết báo người dùng sửa trường nào. Cảnh báo 5xx kêu liên tục vì lỗi nhập liệu.</dd>
+        <dt>Cách sửa</dt><dd>Validate theo schema trước khi xử lý → <code>400 VALIDATION_FAILED</code> với <code>details</code> theo từng trường; email trùng → <code>409 EMAIL_ALREADY_EXISTS</code>.</dd>
+      </dl>
+    </div>
+
+    <div class="issue med">
+      <h4><span class="id">#21</span><span class="sev sev-med">Trung bình</span>Cấu trúc response không nhất quán</h4>
+      <dl>
+        <dt>Vị trí</dt><dd><code>status/msg</code> (#1), <code>success/data</code> (#4), <code>result/newId</code> (#5), <code>text/plain</code> (#7), <code>result: [...]</code> (#10), <code>list</code> (#21), <code>perms</code> (#18), chuỗi trần <code>"manager"</code> (#19), mảng trần (#3)</dd>
+        <dt>Mô tả</dt><dd>Mỗi API trả một kiểu khác nhau, có API không phải JSON.</dd>
+        <dt>Vi phạm</dt><dd>Uniform Interface; yêu cầu "thông báo lỗi nhất quán, có mã lỗi để frontend xử lý".</dd>
+        <dt>Hậu quả</dt><dd>Frontend phải viết xử lý riêng cho từng API; <code>res.json()</code> lỗi với text/plain. Không có mã lỗi máy đọc được.</dd>
+        <dt>Cách sửa</dt><dd>Thành công: <code>{ "data": ..., "meta": ... }</code>. Lỗi: <code>{ "error": { "code", "message", "details", "requestId" } }</code>. Luôn là <code>application/json; charset=utf-8</code>.</dd>
+      </dl>
+    </div>
+
+    <div class="issue med">
+      <h4><span class="id">#22</span><span class="sev sev-med">Trung bình</span>Tạo mới không trả <code>201 Created</code> và <code>Location</code></h4>
+      <dl>
+        <dt>Vị trí</dt><dd>API #5 (<code>200 { "result": "ok", "newId": 101 }</code>), API #12 (<code>200 { "success": true }</code>, không trả id)</dd>
+        <dt>Mô tả</dt><dd>Tạo tài nguyên nhưng trả 200; API #12 không cho biết role vừa tạo có id gì.</dd>
+        <dt>Vi phạm</dt><dd>Ngữ nghĩa HTTP cho POST tạo tài nguyên.</dd>
+        <dt>Hậu quả</dt><dd>Client phải gọi lại danh sách để tìm bản ghi vừa tạo.</dd>
+        <dt>Cách sửa</dt><dd><code>201 Created</code> + <code>Location: /v1/users/101</code> + body là tài nguyên vừa tạo.</dd>
+      </dl>
+    </div>
+  </section>
+
+  <!-- ===== C. URI / methods / CORS ===== -->
+  <section id="r-uri">
+    <h2><span class="num">C</span>URI, HTTP method &amp; CORS</h2>
+
+    <div class="issue high">
+      <h4><span class="id">#23</span><span class="sev sev-high">Cao</span>CORS: <code>Allow-Origin: *</code> đi cùng <code>Allow-Credentials: true</code></h4>
+      <dl>
+        <dt>Vị trí</dt><dd>Mục 1 – cấu hình CORS</dd>
+        <dt>Mô tả</dt><dd>Cho phép mọi origin và đồng thời bật credentials.</dd>
+        <dt>Vi phạm</dt><dd>Đặc tả CORS: trình duyệt <strong>từ chối</strong> tổ hợp <code>*</code> + credentials. Nguyên tắc chỉ cho phép đúng origin cần thiết.</dd>
+        <dt>Hậu quả</dt><dd>Request có cookie/credentials bị chặn. Nếu "sửa" bằng cách phản chiếu mọi <code>Origin</code> thì bất kỳ website độc hại nào cũng gọi được API thay người dùng.</dd>
+        <dt>Cách sửa</dt><dd><code>Access-Control-Allow-Origin: https://admin.example.edu.vn</code> (theo whitelist), <code>Vary: Origin</code>. Chỉ bật credentials cho endpoint cần cookie (refresh token). Xem <a href="#d6">mục 2.6</a>.</dd>
+      </dl>
+    </div>
+
+    <div class="issue high">
+      <h4><span class="id">#24</span><span class="sev sev-high">Cao</span>Bỏ PUT/DELETE, chuyển sang GET/POST để né lỗi CORS</h4>
+      <dl>
+        <dt>Vị trí</dt><dd>Mục 1 – "nhóm chuyển các API sửa/xóa sang GET và POST"; API #6 (ghi chú), #7, #13, #16, #17</dd>
+        <dt>Mô tả</dt><dd>Trình duyệt chặn vì server không khai báo PUT/DELETE trong <code>Access-Control-Allow-Methods</code> và không xử lý preflight <code>OPTIONS</code>. Nhóm đổi method thay vì sửa cấu hình.</dd>
+        <dt>Vi phạm</dt><dd>Uniform Interface (method thể hiện ngữ nghĩa); hiểu sai cơ chế preflight.</dd>
+        <dt>Hậu quả</dt><dd>Mất tính safe/idempotent: crawler, prefetch, cache có thể kích hoạt thao tác xóa. Dễ bị CSRF. Client không thể retry an toàn.</dd>
+        <dt>Cách sửa</dt><dd>Trả lời <code>OPTIONS</code> với <code>Access-Control-Allow-Methods: GET, POST, PUT, PATCH, DELETE</code> và <code>Allow-Headers: Authorization, Content-Type, If-Match</code>; giữ đúng method.</dd>
+      </dl>
+    </div>
+
+    <div class="issue high">
+      <h4><span class="id">#25</span><span class="sev sev-high">Cao</span>Xóa user và xóa quyền bằng GET</h4>
+      <dl>
+        <dt>Vị trí</dt><dd>API #7 – <code>GET /api/deleteUser/5</code>; API #17 – <code>GET /api/roles/3/users/5/permissions/delete/user_edit</code></dd>
+        <dt>Mô tả</dt><dd>Thao tác phá hủy dữ liệu được gắn vào GET.</dd>
+        <dt>Vi phạm</dt><dd>GET phải safe (không thay đổi trạng thái).</dd>
+        <dt>Hậu quả</dt><dd>Mở link, prefetch, link preview trong chat hoặc <code>&lt;img src&gt;</code> trên trang khác (CSRF, vì token nằm trên URL) đều xóa được dữ liệu.</dd>
+        <dt>Cách sửa</dt><dd><code>DELETE /v1/users/5</code> → <code>204</code>. Quyền của vai trò sửa qua <code>PUT /v1/roles/3/permissions</code>.</dd>
+      </dl>
+    </div>
+
+    <div class="issue med">
+      <h4><span class="id">#26</span><span class="sev sev-med">Trung bình</span>URI chứa động từ (RPC style)</h4>
+      <dl>
+        <dt>Vị trí</dt><dd><code>getAllUsers</code>, <code>getUserById</code>, <code>createUser</code>, <code>user/update</code>, <code>deleteUser</code>, <code>users/lock</code>, <code>searchUser</code>, <code>role/create</code>, <code>role/update</code>, <code>addRoleToUser</code>, <code>removeRoleFromUser</code>, <code>Roles/getPermissions</code>, <code>getPermissionList</code></dd>
+        <dt>Mô tả</dt><dd>Hành động nằm trong URI thay vì trong HTTP method.</dd>
+        <dt>Vi phạm</dt><dd>REST: URI định danh tài nguyên (danh từ số nhiều), method thể hiện hành động.</dd>
+        <dt>Hậu quả</dt><dd>Số endpoint tăng theo số hành động, khó đoán, khó làm tài liệu, không tận dụng được cache và hạ tầng HTTP.</dd>
+        <dt>Cách sửa</dt><dd><code>GET/POST /v1/users</code>, <code>GET/PATCH/DELETE /v1/users/{id}</code>, <code>PUT/DELETE /v1/users/{id}/roles/{roleId}</code>, <code>GET/PUT /v1/roles/{id}/permissions</code>, <code>GET /v1/permissions</code>.</dd>
+      </dl>
+    </div>
+
+    <div class="issue med">
+      <h4><span class="id">#27</span><span class="sev sev-med">Trung bình</span>Lọc và phân trang đặt trong path</h4>
+      <dl>
+        <dt>Vị trí</dt><dd>API #9 – <code>GET /api/users/status/active/page/2</code>; API #10 tách riêng <code>searchUser</code></dd>
+        <dt>Mô tả</dt><dd>Tiêu chí lọc được mã hóa thành các đoạn path cố định.</dd>
+        <dt>Vi phạm</dt><dd>Quy tắc: path dùng cho định danh, query dùng cho lọc/sắp xếp/phân trang.</dd>
+        <dt>Hậu quả</dt><dd>Không kết hợp được nhiều điều kiện (trạng thái + vai trò + từ khóa + khoảng ngày + sắp xếp), mỗi tổ hợp lại cần một route mới.</dd>
+        <dt>Cách sửa</dt><dd><code>GET /v1/users?q=nguyen&amp;status=active&amp;roleId=3&amp;createdFrom=…&amp;sort=-createdAt&amp;page=2&amp;pageSize=20</code>.</dd>
+      </dl>
+    </div>
+
+    <div class="issue med">
+      <h4><span class="id">#28</span><span class="sev sev-med">Trung bình</span>PUT bị dùng như PATCH; các trường không gửi bị đặt về <code>null</code></h4>
+      <dl>
+        <dt>Vị trí</dt><dd>API #6 – "Các trường không gửi lên sẽ được đặt về null", "server chấp nhận cả hai (PUT và POST)"; API #13 – <code>POST /api/role/update/3</code></dd>
+        <dt>Mô tả</dt><dd>Client chỉ gửi một phần dữ liệu nhưng server thay thế toàn bộ, xóa mất các trường còn lại. Một URI nhận nhiều method cho cùng một việc.</dd>
+        <dt>Vi phạm</dt><dd>PUT thay thế toàn bộ biểu diễn (idempotent), PATCH cập nhật một phần.</dd>
+        <dt>Hậu quả</dt><dd>Sửa họ tên thì mất email, số điện thoại… Mất dữ liệu ngoài ý muốn.</dd>
+        <dt>Cách sửa</dt><dd>Cập nhật một phần dùng <code>PATCH /v1/users/{id}</code>, chỉ đổi các trường được gửi. Dùng <code>If-Match</code>/<code>ETag</code> để tránh ghi đè lẫn nhau.</dd>
+      </dl>
+    </div>
+
+    <div class="issue med">
+      <h4><span class="id">#29</span><span class="sev sev-med">Trung bình</span>Đọc dữ liệu bằng POST</h4>
+      <dl>
+        <dt>Vị trí</dt><dd>API #18 – <code>POST /api/Roles/getPermissions</code>, body <code>{ "roleId": 3 }</code></dd>
+        <dt>Mô tả</dt><dd>Thao tác chỉ đọc nhưng dùng POST, id nằm trong body.</dd>
+        <dt>Vi phạm</dt><dd>Cacheable; ngữ nghĩa safe của GET.</dd>
+        <dt>Hậu quả</dt><dd>Không cache được, không bookmark/chia sẻ link được, retry không an toàn theo quy ước.</dd>
+        <dt>Cách sửa</dt><dd><code>GET /v1/roles/3/permissions</code>.</dd>
+      </dl>
+    </div>
+
+    <div class="issue med">
+      <h4><span class="id">#30</span><span class="sev sev-med">Trung bình</span>Gán vai trò không idempotent, định danh role bằng tên</h4>
+      <dl>
+        <dt>Vị trí</dt><dd>API #15, #16 – "Mỗi lần gọi thêm một dòng mới vào bảng user_role"; body dùng <code>roleName</code></dd>
+        <dt>Mô tả</dt><dd>Gọi lại (do retry mạng hoặc double-click) sinh bản ghi trùng. Role định danh bằng tên hiển thị, có thể đổi.</dd>
+        <dt>Vi phạm</dt><dd>Idempotency; định danh tài nguyên phải ổn định.</dd>
+        <dt>Hậu quả</dt><dd>Dữ liệu trùng lặp. Gỡ vai trò một lần vẫn còn bản sao nên người dùng vẫn giữ quyền (vi phạm BR-07).</dd>
+        <dt>Cách sửa</dt><dd><code>PUT /v1/users/5/roles/2</code> (idempotent: lần đầu 201, các lần sau 200) và <code>DELETE /v1/users/5/roles/2</code>. Ràng buộc UNIQUE(userId, roleId) trong DB.</dd>
+      </dl>
+    </div>
+
+    <div class="issue low">
+      <h4><span class="id">#31</span><span class="sev sev-low">Thấp</span>Đặt tên URI không nhất quán, không có phiên bản API</h4>
+      <dl>
+        <dt>Vị trí</dt><dd><code>/user/update</code> và <code>/users/lock</code>; <code>/role/</code>, <code>/roles/</code>, <code>/Roles/</code>; <code>audit_logs</code> (gạch dưới); dấu <code>/</code> cuối; host <code>iam-app.com</code> khác với <code>api.iam.example.edu.vn</code> trong đề</dd>
+        <dt>Mô tả</dt><dd>Lẫn số ít/số nhiều, chữ hoa/thường, gạch dưới/gạch ngang. Không có <code>/v1</code>.</dd>
+        <dt>Vi phạm</dt><dd>Quy ước URI: chữ thường, số nhiều, kebab-case, có version.</dd>
+        <dt>Hậu quả</dt><dd>Dễ gọi sai (URI phân biệt hoa thường). Thay đổi breaking làm hỏng mọi client vì không có version.</dd>
+        <dt>Cách sửa</dt><dd><code>https://api.iam.example.edu.vn/v1/users</code>, <code>/v1/roles</code>, <code>/v1/audit-logs</code>; không có dấu <code>/</code> cuối.</dd>
+      </dl>
+    </div>
+  </section>
+
+  <!-- ===== D. Data / JSON ===== -->
+  <section id="r-data">
+    <h2><span class="num">D</span>Mô hình dữ liệu &amp; biểu diễn JSON</h2>
+
+    <div class="issue high">
+      <h4><span class="id">#32</span><span class="sev sev-high">Cao</span>Mô hình "một user – một role" mâu thuẫn với RBAC nhiều–nhiều</h4>
+      <dl>
+        <dt>Vị trí</dt><dd>Mục 1 – "Mỗi user có một trường role"; mục 2 – <code>"role": "manager"</code>; API #19 trả chuỗi <code>"manager"</code>; trong khi API #15 lại ghi vào bảng <code>user_role</code></dd>
+        <dt>Mô tả</dt><dd>Thiết kế vừa coi role là một thuộc tính đơn, vừa có bảng nối. Kiểm tra quyền theo <strong>tên role</strong> (<code>"admin"</code>, <code>"manager"</code>) chứ không theo quyền.</dd>
+        <dt>Vi phạm</dt><dd>Yêu cầu RBAC: user–role N:N, role–permission N:N, quyết định dựa trên quyền hiệu lực.</dd>
+        <dt>Hậu quả</dt><dd>Hai nguồn dữ liệu lệch nhau. Tạo vai trò mới (vd. Kiểm toán viên) phải sửa code ở mọi handler. Không tính được quyền hiệu lực (FR-02, FR-05).</dd>
+        <dt>Cách sửa</dt><dd>Bỏ cột <code>role</code>. Dùng bảng <code>user_roles</code> và <code>role_permissions</code>. Kiểm tra bằng <code>hasPermission(user, "users:delete")</code>. Có <code>GET /v1/users/{id}/roles</code> và <code>/permissions</code>.</dd>
+      </dl>
+    </div>
+
+    <div class="issue high">
+      <h4><span class="id">#33</span><span class="sev sev-high">Cao</span>API #17 "xóa một quyền khỏi role của một user" sai về khái niệm</h4>
+      <dl>
+        <dt>Vị trí</dt><dd>API #17 – <code>/api/roles/3/users/5/permissions/delete/user_edit</code></dd>
+        <dt>Mô tả</dt><dd>Trong RBAC quyền thuộc về vai trò, không thuộc về cặp (vai trò, user). Endpoint này hoặc sửa vai trò 3 cho <em>tất cả</em> user mang nó, hoặc tạo ra ngoại lệ theo từng user, phá vỡ mô hình.</dd>
+        <dt>Vi phạm</dt><dd>Mô hình tài nguyên RBAC; GET để xóa; động từ trong URI.</dd>
+        <dt>Hậu quả</dt><dd>Admin tưởng chỉ bớt quyền của một người nhưng thực ra bớt quyền của cả nhóm (hoặc ngược lại). Có thể sửa cả vai trò mặc định (vi phạm BR-05).</dd>
+        <dt>Cách sửa</dt><dd>Bỏ endpoint. Muốn bớt quyền của một người thì gỡ vai trò (<code>DELETE /v1/users/5/roles/3</code>) hoặc gán vai trò khác. Sửa quyền của vai trò dùng <code>PUT /v1/roles/3/permissions</code>.</dd>
+      </dl>
+    </div>
+
+    <div class="issue med">
+      <h4><span class="id">#34</span><span class="sev sev-med">Trung bình</span>Kiểu dữ liệu sai: boolean là chuỗi, ngày giờ ba định dạng khác nhau</h4>
+      <dl>
+        <dt>Vị trí</dt><dd>Mục 2 – <code>"is_active": "1"</code>, <code>"created_date": "21/10/2026 15:07"</code>, <code>"LastLogin": 1760947200</code></dd>
+        <dt>Mô tả</dt><dd>Trạng thái là chuỗi "1". Ngày tạo theo định dạng địa phương, không có múi giờ. Lần đăng nhập cuối lại là Unix timestamp.</dd>
+        <dt>Vi phạm</dt><dd>Biểu diễn JSON nhất quán; chuẩn ISO 8601.</dd>
+        <dt>Hậu quả</dt><dd><code>if (user.is_active)</code> luôn đúng, kể cả với <code>"0"</code>. Không sắp xếp/lọc theo ngày được. Lệch múi giờ.</dd>
+        <dt>Cách sửa</dt><dd><code>"status": "active" | "locked"</code>; <code>"createdAt": "2026-10-21T08:07:00Z"</code>; mọi thời điểm theo ISO 8601 UTC.</dd>
+      </dl>
+    </div>
+
+    <div class="issue med">
+      <h4><span class="id">#35</span><span class="sev sev-med">Trung bình</span>Danh sách quyền là chuỗi phân cách bằng dấu phẩy, tên quyền lộn xộn</h4>
+      <dl>
+        <dt>Vị trí</dt><dd>Role <code>"perms": "user_view,user_add,user_edit"</code>; API #11 <code>"perms": "*"</code>; API #21 <code>user_view</code>, <code>UserDelete</code>, <code>role-manage</code>, <code>viewLog</code></dd>
+        <dt>Mô tả</dt><dd>Mảng được nhét vào chuỗi. Wildcard <code>*</code> không có định nghĩa. Tên quyền có bốn kiểu đặt tên khác nhau.</dd>
+        <dt>Vi phạm</dt><dd>Biểu diễn JSON đúng kiểu; danh mục quyền phải có quy ước rõ ràng.</dd>
+        <dt>Hậu quả</dt><dd>Client phải tự <code>split(",")</code>. Gõ sai tên quyền thì không có lỗi. Wildcard tự động cấp mọi quyền thêm sau này.</dd>
+        <dt>Cách sửa</dt><dd><code>"permissions": ["users:read", "users:create"]</code>, theo dạng <code>resource:action</code>. Admin được gán tường minh từng quyền.</dd>
+      </dl>
+    </div>
+
+    <div class="issue low">
+      <h4><span class="id">#36</span><span class="sev sev-low">Thấp</span>Tên trường JSON không theo một quy ước</h4>
+      <dl>
+        <dt>Vị trí</dt><dd><code>ID</code>, <code>user_name</code>, <code>Email</code>, <code>fullName</code>, <code>LastLogin</code>, <code>role_id</code>, <code>RoleName</code>, <code>newId</code>, <code>userId</code></dd>
+        <dt>Mô tả</dt><dd>Lẫn PascalCase, snake_case, camelCase, chữ hoa toàn bộ.</dd>
+        <dt>Vi phạm</dt><dd>Biểu diễn nhất quán.</dd>
+        <dt>Hậu quả</dt><dd>Dễ gõ sai (<code>user.email</code> và <code>user.Email</code>), code client rối.</dd>
+        <dt>Cách sửa</dt><dd>Thống nhất camelCase: <code>id</code>, <code>email</code>, <code>fullName</code>, <code>lastLoginAt</code>, <code>code</code>, <code>name</code>.</dd>
+      </dl>
+    </div>
+  </section>
+
+  <!-- ===== E. Performance / BR / frontend ===== -->
+  <section id="r-other">
+    <h2><span class="num">E</span>Hiệu năng, quy tắc nghiệp vụ &amp; code frontend</h2>
+
+    <div class="issue high">
+      <h4><span class="id">#37</span><span class="sev sev-high">Cao</span>Trả về toàn bộ 50.000 user và 2 triệu dòng log, không phân trang, không kiểm tra quyền</h4>
+      <dl>
+        <dt>Vị trí</dt><dd>API #3 – <code>getAllUsers</code>; API #20 – <code>GET /api/audit_logs/</code>; API #11 (không nói quyền); API #19, #20 không có token</dd>
+        <dt>Mô tả</dt><dd>Một request tải toàn bộ bảng. API log không có bộ lọc theo người thực hiện, hành động, thời gian (FR-09).</dd>
+        <dt>Vi phạm</dt><dd>Yêu cầu phân trang danh sách lớn; OWASP API4 (Unrestricted Resource Consumption); thiếu kiểm tra quyền.</dd>
+        <dt>Hậu quả</dt><dd>Response hàng trăm MB, server hết bộ nhớ, trình duyệt treo. Chỉ vài request đồng thời là đủ làm sập dịch vụ. Lộ dữ liệu hàng loạt.</dd>
+        <dt>Cách sửa</dt><dd>Danh sách user phân trang offset (<code>pageSize</code> tối đa 100). Nhật ký phân trang theo cursor, có bộ lọc, chỉ mở cho quyền <code>audit-logs:read</code>.</dd>
+      </dl>
+    </div>
+
+    <div class="issue high">
+      <h4><span class="id">#38</span><span class="sev sev-high">Cao</span>Không thực thi các quy tắc BR-03, BR-04, BR-05, BR-06</h4>
+      <dl>
+        <dt>Vị trí</dt><dd>API #7 ("Có thể xóa chính mình"), #8 (khóa không kiểm tra), #14 (xóa role đang được dùng), #13/#17 (sửa được role mặc định)</dd>
+        <dt>Mô tả</dt><dd>Không có kiểm tra tự xóa/tự khóa, quản trị viên cuối cùng, vai trò hệ thống, vai trò đang được gán.</dd>
+        <dt>Vi phạm</dt><dd>BR-03, BR-04, BR-05, BR-06; toàn vẹn tham chiếu.</dd>
+        <dt>Hậu quả</dt><dd>Admin cuối cùng tự xóa mình thì hệ thống không còn ai quản trị. User trỏ tới role không tồn tại. Vai trò mặc định bị sửa.</dd>
+        <dt>Cách sửa</dt><dd><code>403 SELF_ACTION_FORBIDDEN</code>, <code>409 LAST_SUPER_ADMIN</code>, <code>409 SYSTEM_ROLE_IMMUTABLE</code>, <code>409 ROLE_IN_USE</code> (xem <a href="#d7">mục 2.7</a>). Hard delete user nên đổi thành soft delete để giữ nhật ký.</dd>
+      </dl>
+    </div>
+
+    <div class="issue med">
+      <h4><span class="id">#39</span><span class="sev sev-med">Trung bình</span>Thiếu nhật ký kiểm toán, rate limit, các API bắt buộc</h4>
+      <dl>
+        <dt>Vị trí</dt><dd>Toàn bộ tài liệu</dd>
+        <dt>Mô tả</dt><dd>Không nói thao tác nào được ghi log (BR-08). Không có rate limit/<code>429</code>. Thiếu API: làm mới token, hồ sơ của tôi + quyền hiệu lực, đổi mật khẩu (FR-02), xem quyền hiệu lực của user (FR-05), user đang mang một role (FR-07), lọc theo vai trò và khoảng ngày tạo (FR-03).</dd>
+        <dt>Vi phạm</dt><dd>BR-08, FR-01/02/03/05/07/09, yêu cầu phi chức năng về giới hạn tần suất.</dd>
+        <dt>Hậu quả</dt><dd>Không truy vết được sự cố. Dễ bị lạm dụng. Frontend không làm được các màn hình yêu cầu.</dd>
+        <dt>Cách sửa</dt><dd>Bổ sung các endpoint trong <a href="#d4">mục 2.4</a>. Mọi thao tác ghi được audit trong cùng transaction. Header <code>RateLimit-*</code> và <code>Retry-After</code>.</dd>
+      </dl>
+    </div>
+
+    <div class="issue low">
+      <h4><span class="id">#40</span><span class="sev sev-low">Thấp</span>Code frontend mẫu không xử lý lỗi, lưu token ở localStorage</h4>
+      <dl>
+        <dt>Vị trí</dt><dd>Mục 4 – <code>deleteUser()</code>, <code>loadUsers()</code></dd>
+        <dt>Mô tả</dt><dd><code>deleteUser</code> gọi <code>res.json()</code> trên response text/plain (sẽ throw), không kiểm tra <code>res.ok</code>, luôn báo "Đã xóa", không có <code>.catch</code>. <code>loadUsers</code> kiểm tra <code>data.success</code> trên một mảng (luôn <code>undefined</code>) nên không bao giờ báo lỗi. Token nằm trong localStorage, script XSS đọc được.</dd>
+        <dt>Vi phạm</dt><dd>Xử lý lỗi theo mã trạng thái; bảo vệ token.</dd>
+        <dt>Hậu quả</dt><dd>Giao diện báo thành công trong khi thao tác thất bại; dòng bị xóa khỏi bảng dù dữ liệu vẫn còn.</dd>
+        <dt>Cách sửa</dt><dd>Xem đoạn code bên dưới. Access token giữ trong bộ nhớ, refresh token ở cookie <code>HttpOnly; Secure; SameSite=Strict</code>.</dd>
+      </dl>
+<pre><code><span class="k">async function</span> <span class="h">api</span>(path, options = {}) {
+  <span class="k">const</span> res = <span class="k">await</span> fetch(<span class="s">"https://api.iam.example.edu.vn/v1"</span> + path, {
+    ...options,
+    headers: { <span class="s">"Authorization"</span>: <span class="s">`Bearer ${accessToken}`</span>, <span class="s">"Content-Type"</span>: <span class="s">"application/json"</span>, ...options.headers }
+  });
+  <span class="k">if</span> (res.status === <span class="st">204</span>) <span class="k">return null</span>;
+  <span class="k">const</span> body = <span class="k">await</span> res.json();
+  <span class="k">if</span> (!res.ok) <span class="k">throw</span> Object.assign(<span class="k">new</span> Error(body.error.message), { status: res.status, code: body.error.code });
+  <span class="k">return</span> body;
+}
+
+<span class="k">async function</span> <span class="h">deleteUser</span>(id) {
+  <span class="k">try</span> {
+    <span class="k">await</span> api(<span class="s">`/users/${id}`</span>, { method: <span class="s">"DELETE"</span> });
+    removeRowFromTable(id);                       <span class="c">// chỉ xóa khỏi bảng khi server trả 204</span>
+  } <span class="k">catch</span> (e) {
+    <span class="k">if</span> (e.status === <span class="st">401</span>) <span class="k">return</span> refreshThenRetry();
+    showToast(e.code === <span class="s">"SELF_ACTION_FORBIDDEN"</span> ? <span class="s">"Không thể tự xóa tài khoản của mình"</span> : e.message);
+  }
+}</code></pre>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!--                        NHIỆM VỤ 2 — THIẾT KẾ                          -->
+  <!-- ===================================================================== -->
+  <div class="part" id="nv2">
+    <h2>Nhiệm vụ 2 – Thiết kế</h2>
+    <span>Đặc tả Web API IAM Portal · Base URL <code>https://api.iam.example.edu.vn/v1</code></span>
+  </div>
+
+  <!-- 2.1 -->
+  <section id="d1">
+    <h2><span class="num">2.1</span>Danh sách tài nguyên và sơ đồ quan hệ</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Tài nguyên</th><th>URI</th><th>Mô tả</th></tr></thead>
+        <tbody>
+          <tr><td><strong>User</strong></td><td><code>/users</code>, <code>/users/{userId}</code></td><td>Tài khoản dùng chung cho các ứng dụng nội bộ.</td></tr>
+          <tr><td><strong>Me</strong> (alias)</td><td><code>/me</code></td><td>Chính user đang đăng nhập, suy ra từ token. Tránh IDOR, không cần truyền id.</td></tr>
+          <tr><td><strong>Role</strong></td><td><code>/roles</code>, <code>/roles/{roleId}</code></td><td>Vai trò, gồm một tập quyền. <code>isSystem = true</code> là vai trò mặc định (BR-05).</td></tr>
+          <tr><td><strong>Permission</strong></td><td><code>/permissions</code></td><td>Danh mục quyền cố định, chỉ đọc (FR-08). Định danh bằng <code>code</code> dạng <code>resource:action</code>.</td></tr>
+          <tr><td><strong>User–Role</strong> (gán vai trò)</td><td><code>/users/{userId}/roles/{roleId}</code></td><td>Quan hệ N:N giữa user và role, biểu diễn thành tài nguyên con.</td></tr>
+          <tr><td><strong>Role–Permission</strong></td><td><code>/roles/{roleId}/permissions</code></td><td>Tập quyền của một vai trò, đọc và thay thế cả tập.</td></tr>
+          <tr><td><strong>Effective permissions</strong></td><td><code>/users/{userId}/permissions</code>, <code>/me</code></td><td>Hợp các quyền của mọi vai trò của user (chỉ đọc, tính toán).</td></tr>
+          <tr><td><strong>Role members</strong></td><td><code>/roles/{roleId}/users</code></td><td>Danh sách user đang mang vai trò (FR-07).</td></tr>
+          <tr><td><strong>Session / Token</strong></td><td><code>/auth/login</code>, <code>/auth/refresh</code>, <code>/auth/logout</code></td><td>Phiên đăng nhập, tương ứng một refresh token đã lưu (dạng hash).</td></tr>
+          <tr><td><strong>Audit log</strong></td><td><code>/audit-logs</code>, <code>/audit-logs/{logId}</code></td><td>Nhật ký chỉ ghi thêm (append-only): ai, làm gì, với đối tượng nào, khi nào.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="figure">
+      <svg viewBox="0 0 900 450" xmlns="http://www.w3.org/2000/svg" font-family="Be Vietnam Pro, Arial, sans-serif" font-size="12" role="img" aria-label="Sơ đồ quan hệ: users N-N roles qua user_roles, roles N-N permissions qua role_permissions, users 1-N sessions, users 1-N audit_logs">
+        <defs>
+          <style>
+            .box { fill: #fff; stroke: #cbd5e1; stroke-width: 1.5; }
+            .hd { font-weight: 700; font-size: 13px; fill: #fff; }
+            .fd { fill: #334155; }
+            .pk { fill: #be123c; font-weight: 600; }
+            .fk { fill: #1d4ed8; }
+            .ln { stroke: #64748b; stroke-width: 1.8; fill: none; }
+            .card { fill: #64748b; font-weight: 700; font-size: 12px; }
+          </style>
+        </defs>
+        <!-- users -->
+        <rect class="box" x="20" y="20" width="150" height="182" rx="10"/>
+        <path d="M30 20 h130 a10 10 0 0 1 10 10 v18 h-150 v-18 a10 10 0 0 1 10 -10z" fill="#e11d48"/>
+        <text class="hd" x="95" y="39" text-anchor="middle">users</text>
+        <text class="fd" x="30" y="66"><tspan class="pk">id</tspan> (PK)</text>
+        <text class="fd" x="30" y="84">email (UNIQUE)</text>
+        <text class="fd" x="30" y="102">fullName</text>
+        <text class="fd" x="30" y="120">phone</text>
+        <text class="fd" x="30" y="138">status</text>
+        <text class="fd" x="30" y="156">passwordHash</text>
+        <text class="fd" x="30" y="174">createdAt</text>
+        <text class="fd" x="30" y="192">lastLoginAt</text>
+
+        <!-- user_roles -->
+        <rect class="box" x="200" y="20" width="150" height="110" rx="10"/>
+        <path d="M210 20 h130 a10 10 0 0 1 10 10 v18 h-150 v-18 a10 10 0 0 1 10 -10z" fill="#64748b"/>
+        <text class="hd" x="275" y="39" text-anchor="middle">user_roles</text>
+        <text class="fd" x="210" y="66"><tspan class="fk">userId</tspan> (FK)</text>
+        <text class="fd" x="210" y="84"><tspan class="fk">roleId</tspan> (FK)</text>
+        <text class="fd" x="210" y="102">assignedBy</text>
+        <text class="fd" x="210" y="120">assignedAt</text>
+
+        <!-- roles -->
+        <rect class="box" x="380" y="20" width="150" height="146" rx="10"/>
+        <path d="M390 20 h130 a10 10 0 0 1 10 10 v18 h-150 v-18 a10 10 0 0 1 10 -10z" fill="#f97316"/>
+        <text class="hd" x="455" y="39" text-anchor="middle">roles</text>
+        <text class="fd" x="390" y="66"><tspan class="pk">id</tspan> (PK)</text>
+        <text class="fd" x="390" y="84">code (UNIQUE)</text>
+        <text class="fd" x="390" y="102">name</text>
+        <text class="fd" x="390" y="120">description</text>
+        <text class="fd" x="390" y="138">isSystem</text>
+        <text class="fd" x="390" y="156">version</text>
+
+        <!-- role_permissions -->
+        <rect class="box" x="560" y="20" width="150" height="74" rx="10"/>
+        <path d="M570 20 h130 a10 10 0 0 1 10 10 v18 h-150 v-18 a10 10 0 0 1 10 -10z" fill="#64748b"/>
+        <text class="hd" x="635" y="39" text-anchor="middle">role_permissions</text>
+        <text class="fd" x="570" y="66"><tspan class="fk">roleId</tspan> (FK)</text>
+        <text class="fd" x="570" y="84"><tspan class="fk">permissionCode</tspan> (FK)</text>
+
+        <!-- permissions -->
+        <rect class="box" x="740" y="20" width="140" height="110" rx="10"/>
+        <path d="M750 20 h120 a10 10 0 0 1 10 10 v18 h-140 v-18 a10 10 0 0 1 10 -10z" fill="#0ea5e9"/>
+        <text class="hd" x="810" y="39" text-anchor="middle">permissions</text>
+        <text class="fd" x="750" y="66"><tspan class="pk">code</tspan> (PK)</text>
+        <text class="fd" x="750" y="84">resource</text>
+        <text class="fd" x="750" y="102">action</text>
+        <text class="fd" x="750" y="120">description</text>
+
+        <!-- sessions -->
+        <rect class="box" x="20" y="260" width="150" height="128" rx="10"/>
+        <path d="M30 260 h130 a10 10 0 0 1 10 10 v18 h-150 v-18 a10 10 0 0 1 10 -10z" fill="#10b981"/>
+        <text class="hd" x="95" y="279" text-anchor="middle">sessions</text>
+        <text class="fd" x="30" y="306"><tspan class="pk">id</tspan> (PK)</text>
+        <text class="fd" x="30" y="324"><tspan class="fk">userId</tspan> (FK)</text>
+        <text class="fd" x="30" y="342">refreshTokenHash</text>
+        <text class="fd" x="30" y="360">expiresAt</text>
+        <text class="fd" x="30" y="378">revokedAt</text>
+
+        <!-- audit_logs -->
+        <rect class="box" x="290" y="250" width="180" height="182" rx="10"/>
+        <path d="M300 250 h160 a10 10 0 0 1 10 10 v18 h-180 v-18 a10 10 0 0 1 10 -10z" fill="#8b5cf6"/>
+        <text class="hd" x="380" y="269" text-anchor="middle">audit_logs</text>
+        <text class="fd" x="300" y="296"><tspan class="pk">id</tspan> (PK)</text>
+        <text class="fd" x="300" y="314"><tspan class="fk">actorId</tspan> (FK)</text>
+        <text class="fd" x="300" y="332">action</text>
+        <text class="fd" x="300" y="350">targetType, targetId</text>
+        <text class="fd" x="300" y="368">result</text>
+        <text class="fd" x="300" y="386">changes (JSON)</text>
+        <text class="fd" x="300" y="404">ip, userAgent</text>
+        <text class="fd" x="300" y="422">occurredAt</text>
+
+        <!-- relations -->
+        <line class="ln" x1="170" y1="70" x2="200" y2="70"/>
+        <text class="card" x="174" y="64">1</text><text class="card" x="189" y="64">N</text>
+        <line class="ln" x1="350" y1="70" x2="380" y2="70"/>
+        <text class="card" x="354" y="64">N</text><text class="card" x="371" y="64">1</text>
+        <line class="ln" x1="530" y1="70" x2="560" y2="70"/>
+        <text class="card" x="534" y="64">1</text><text class="card" x="549" y="64">N</text>
+        <line class="ln" x1="710" y1="70" x2="740" y2="70"/>
+        <text class="card" x="713" y="64">N</text><text class="card" x="731" y="64">1</text>
+        <line class="ln" x1="95" y1="202" x2="95" y2="260"/>
+        <text class="card" x="101" y="217">1</text><text class="card" x="101" y="254">N</text>
+        <path class="ln" d="M170 160 H230 V340 H290"/>
+        <text class="card" x="176" y="154">1</text><text class="card" x="276" y="334">N</text>
+        <text x="236" y="250" fill="#64748b" font-size="11.5">actor</text>
+
+        <!-- legend / explanation -->
+        <rect x="540" y="230" width="340" height="150" rx="12" fill="#fff7ed" stroke="#fed7aa"/>
+        <text x="556" y="256" font-weight="700" fill="#9a3412" font-size="13">Đọc sơ đồ</text>
+        <text x="556" y="280" fill="#334155">• User N–N Role qua bảng nối user_roles</text>
+        <text x="556" y="300" fill="#334155">• Role N–N Permission qua role_permissions</text>
+        <text x="556" y="320" fill="#334155">• Quyền hiệu lực = ∪ quyền của mọi vai trò</text>
+        <text x="556" y="340" fill="#334155">• User 1–N Session (mỗi thiết bị một phiên)</text>
+        <text x="556" y="360" fill="#334155">• User 1–N AuditLog (vai trò người thực hiện)</text>
+      </svg>
+    </div>
+    <p class="caption">Hình 1. Sơ đồ quan hệ giữa các tài nguyên (cột <span style="color:#be123c">đỏ</span> là khóa chính, <span style="color:#1d4ed8">xanh</span> là khóa ngoại)</p>
+  </section>
+
+  <!-- 2.2 -->
+  <section id="d2">
+    <h2><span class="num">2.2</span>Quy ước chung</h2>
+
+    <h3>a) URI</h3>
+    <ul>
+      <li>Base URL: <code>https://api.iam.example.edu.vn/v1</code>. Phiên bản nằm trên path; thay đổi breaking thì lên <code>/v2</code>.</li>
+      <li>Danh từ <strong>số nhiều</strong>, chữ thường, <strong>kebab-case</strong>: <code>/users</code>, <code>/roles</code>, <code>/audit-logs</code>. Không có động từ, không có dấu <code>/</code> cuối.</li>
+      <li><strong>Path</strong> chỉ dùng cho định danh và quan hệ phân cấp: <code>/users/{userId}/roles/{roleId}</code>. Lồng tối đa 2 cấp.</li>
+      <li><strong>Query</strong> dùng cho lọc, tìm kiếm, sắp xếp, phân trang: <code>?q=&amp;status=&amp;sort=-createdAt&amp;page=&amp;pageSize=</code>.</li>
+      <li>Ngoại lệ có chủ đích: <code>/auth/login</code>, <code>/auth/refresh</code>, <code>/auth/logout</code> là các thao tác trên tài nguyên phiên (session).</li>
+    </ul>
+
+    <h3>b) HTTP method</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Method</th><th>Ý nghĩa</th><th>Safe</th><th>Idempotent</th><th>Thành công</th></tr></thead>
+        <tbody>
+          <tr><td><span class="m m-get">GET</span></td><td>Đọc tài nguyên hoặc danh sách</td><td>✔</td><td>✔</td><td><span class="sc sc-2">200</span> (<span class="sc sc-3">304</span> nếu ETag khớp)</td></tr>
+          <tr><td><span class="m m-post">POST</span></td><td>Tạo tài nguyên con mới trong collection; đăng nhập/refresh/logout</td><td>✘</td><td>✘</td><td><span class="sc sc-2">201</span> + <code>Location</code> (hoặc <span class="sc sc-2">200</span>/<span class="sc sc-2">204</span> cho /auth)</td></tr>
+          <tr><td><span class="m m-put">PUT</span></td><td>Thay thế toàn bộ, hoặc tạo tại URI đã biết (gán vai trò, tập quyền, trạng thái)</td><td>✘</td><td>✔</td><td><span class="sc sc-2">200</span> / <span class="sc sc-2">201</span> / <span class="sc sc-2">204</span></td></tr>
+          <tr><td><span class="m m-patch">PATCH</span></td><td>Cập nhật một phần, chỉ các trường được gửi (JSON Merge Patch)</td><td>✘</td><td>✘*</td><td><span class="sc sc-2">200</span></td></tr>
+          <tr><td><span class="m m-delete">DELETE</span></td><td>Xóa tài nguyên hoặc gỡ quan hệ</td><td>✘</td><td>✔</td><td><span class="sc sc-2">204</span></td></tr>
+          <tr><td><span class="m m-get">OPTIONS</span></td><td>Preflight CORS (server tự xử lý)</td><td>✔</td><td>✔</td><td><span class="sc sc-2">204</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:13.5px;color:var(--muted)">* PATCH dạng merge với giá trị tuyệt đối (vd. <code>{"fullName": "..."}</code>) thực tế là idempotent, nhưng HTTP không đảm bảo điều này.</p>
+
+    <h3>c) Định dạng JSON</h3>
+    <ul>
+      <li><code>Content-Type: application/json; charset=utf-8</code> cho cả request và response. Request khác kiểu → <code>415</code>.</li>
+      <li>Tên trường dạng <strong>camelCase</strong>. Thời điểm theo <strong>ISO 8601 UTC</strong> (<code>2026-11-30T08:15:00Z</code>). Trạng thái dùng enum chuỗi (<code>"active"</code>, <code>"locked"</code>). Danh sách là mảng JSON, không phải chuỗi có dấu phẩy.</li>
+      <li>Không bao giờ trả <code>passwordHash</code>, token của người khác hay thông tin nội bộ.</li>
+      <li>Request chứa trường không có trong schema → <code>400</code> (chống mass assignment).</li>
+    </ul>
+    <div class="two">
+<pre><code><span class="c">// Một tài nguyên</span>
+{
+  <span class="s">"data"</span>: {
+    <span class="s">"id"</span>: 5,
+    <span class="s">"email"</span>: <span class="s">"an.nguyen@example.edu.vn"</span>,
+    <span class="s">"fullName"</span>: <span class="s">"Nguyễn Văn An"</span>,
+    <span class="s">"phone"</span>: <span class="s">"0912345678"</span>,
+    <span class="s">"status"</span>: <span class="s">"active"</span>,
+    <span class="s">"roles"</span>: [{ <span class="s">"id"</span>: 2, <span class="s">"code"</span>: <span class="s">"USER_MANAGER"</span>, <span class="s">"name"</span>: <span class="s">"Quản lý người dùng"</span> }],
+    <span class="s">"createdAt"</span>: <span class="s">"2026-10-21T08:07:00Z"</span>,
+    <span class="s">"updatedAt"</span>: <span class="s">"2026-11-02T03:00:00Z"</span>,
+    <span class="s">"lastLoginAt"</span>: <span class="s">"2026-11-30T01:20:00Z"</span>
+  }
+}</code></pre>
+<pre><code><span class="c">// Lỗi (mọi endpoint dùng chung cấu trúc)</span>
+{
+  <span class="s">"error"</span>: {
+    <span class="s">"code"</span>: <span class="s">"VALIDATION_FAILED"</span>,
+    <span class="s">"message"</span>: <span class="s">"Dữ liệu không hợp lệ."</span>,
+    <span class="s">"details"</span>: [
+      { <span class="s">"field"</span>: <span class="s">"email"</span>, <span class="s">"issue"</span>: <span class="s">"INVALID_FORMAT"</span>,
+        <span class="s">"message"</span>: <span class="s">"Email không đúng định dạng."</span> }
+    ],
+    <span class="s">"requestId"</span>: <span class="s">"req_01JDZ8K3QF"</span>
+  }
+}
+<span class="c">// code: máy đọc, ổn định → frontend rẽ nhánh
+// message: người đọc, có thể đổi/dịch
+// requestId: tra log server, không lộ stack</span></code></pre>
+    </div>
+
+    <h3>d) Phân trang, sắp xếp, lọc</h3>
+    <div class="two">
+      <div>
+        <h4>Offset (users, roles, role members)</h4>
+        <ul>
+          <li><code>page</code> (mặc định 1), <code>pageSize</code> (mặc định 20, tối đa 100).</li>
+          <li><code>sort</code> là danh sách trường cách nhau bằng dấu phẩy, tiền tố <code>-</code> là giảm dần: <code>sort=-createdAt,fullName</code>. Chỉ cho phép các trường trong whitelist.</li>
+          <li>Response có <code>meta</code> (page, pageSize, totalItems, totalPages) và <code>links</code> (self, first, prev, next, last).</li>
+        </ul>
+      </div>
+      <div>
+        <h4>Cursor (audit-logs – hàng triệu dòng)</h4>
+        <ul>
+          <li><code>limit</code> (mặc định 50, tối đa 200), <code>cursor</code> (chuỗi mờ do server cấp).</li>
+          <li>Luôn sắp xếp theo <code>occurredAt</code> giảm dần, rồi đến <code>id</code>.</li>
+          <li>Response có <code>meta.nextCursor</code>, <code>meta.hasMore</code>. Không trả <code>totalItems</code> (COUNT trên hàng triệu dòng rất tốn kém). Log mới ghi thêm không làm lệch trang như khi dùng offset.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>e) Header</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Header</th><th>Hướng</th><th>Mục đích</th></tr></thead>
+        <tbody>
+          <tr><td><code>Authorization: Bearer &lt;accessToken&gt;</code></td><td>Request</td><td>Xác thực mọi endpoint, trừ <code>/auth/login</code>, <code>/auth/refresh</code>.</td></tr>
+          <tr><td><code>Content-Type</code> / <code>Accept</code></td><td>Cả hai</td><td><code>application/json; charset=utf-8</code>.</td></tr>
+          <tr><td><code>X-Request-Id</code></td><td>Cả hai</td><td>Client có thể gửi; server luôn trả về, trùng với <code>error.requestId</code>.</td></tr>
+          <tr><td><code>ETag</code> / <code>If-None-Match</code></td><td>Res / Req</td><td>Cache có kiểm tra lại (<code>304 Not Modified</code>).</td></tr>
+          <tr><td><code>If-Match</code></td><td>Request</td><td>Optimistic locking cho PATCH/PUT; lệch phiên bản trả <code>412</code>.</td></tr>
+          <tr><td><code>Location</code></td><td>Response</td><td>URI của tài nguyên vừa tạo (<code>201</code>).</td></tr>
+          <tr><td><code>RateLimit-Limit</code>, <code>RateLimit-Remaining</code>, <code>RateLimit-Reset</code></td><td>Response</td><td>Hạn mức còn lại của cửa sổ hiện tại.</td></tr>
+          <tr><td><code>Retry-After</code></td><td>Response</td><td>Số giây client phải chờ (<code>429</code>, <code>503</code>).</td></tr>
+          <tr><td><code>WWW-Authenticate: Bearer error="invalid_token"</code></td><td>Response</td><td>Đi kèm <code>401</code>.</td></tr>
+          <tr><td><code>Cache-Control</code></td><td>Response</td><td>Xem <a href="#d6">mục 2.6</a>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>f) Mã trạng thái và mã lỗi</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>HTTP</th><th>error.code</th><th>Khi nào</th></tr></thead>
+        <tbody>
+          <tr><td class="sc sc-2">200 / 201 / 204</td><td>—</td><td>Thành công: có body / đã tạo mới / không có body.</td></tr>
+          <tr><td class="sc sc-3">304</td><td>—</td><td><code>If-None-Match</code> khớp ETag hiện tại.</td></tr>
+          <tr><td class="sc sc-4">400</td><td><code>VALIDATION_FAILED</code>, <code>MALFORMED_JSON</code></td><td>Body/query sai cú pháp, thiếu trường, sai định dạng, trường lạ.</td></tr>
+          <tr><td class="sc sc-4">401</td><td><code>UNAUTHENTICATED</code>, <code>TOKEN_EXPIRED</code>, <code>INVALID_CREDENTIALS</code>, <code>INVALID_REFRESH_TOKEN</code></td><td>Chưa xác thực / token sai hoặc hết hạn / sai email hoặc mật khẩu.</td></tr>
+          <tr><td class="sc sc-4">403</td><td><code>PERMISSION_DENIED</code>, <code>PRIVILEGE_ESCALATION</code>, <code>SELF_ACTION_FORBIDDEN</code>, <code>ACCOUNT_LOCKED</code></td><td>Đã xác thực nhưng không được phép: thiếu quyền / BR-02 / BR-03 / tài khoản bị khóa.</td></tr>
+          <tr><td class="sc sc-4">404</td><td><code>USER_NOT_FOUND</code>, <code>ROLE_NOT_FOUND</code>, <code>RESOURCE_NOT_FOUND</code></td><td>Không có tài nguyên (chỉ kiểm tra <em>sau khi</em> đã qua kiểm tra quyền).</td></tr>
+          <tr><td class="sc sc-4">409</td><td><code>EMAIL_ALREADY_EXISTS</code>, <code>ROLE_CODE_ALREADY_EXISTS</code>, <code>LAST_SUPER_ADMIN</code>, <code>SYSTEM_ROLE_IMMUTABLE</code>, <code>ROLE_IN_USE</code></td><td>Xung đột với trạng thái hiện tại của tài nguyên (BR-01, BR-04, BR-05, BR-06).</td></tr>
+          <tr><td class="sc sc-4">412</td><td><code>PRECONDITION_FAILED</code></td><td><code>If-Match</code> không khớp: có người khác vừa sửa.</td></tr>
+          <tr><td class="sc sc-4">415</td><td><code>UNSUPPORTED_MEDIA_TYPE</code></td><td>Body không phải JSON.</td></tr>
+          <tr><td class="sc sc-4">429</td><td><code>RATE_LIMITED</code>, <code>LOGIN_TEMPORARILY_BLOCKED</code></td><td>Vượt hạn mức / sai mật khẩu quá 5 lần trong 15 phút (BR-09).</td></tr>
+          <tr><td class="sc sc-5">500</td><td><code>INTERNAL_ERROR</code></td><td>Lỗi không lường trước; chỉ trả <code>requestId</code>.</td></tr>
+          <tr><td class="sc sc-5">503</td><td><code>SERVICE_UNAVAILABLE</code></td><td>Bảo trì hoặc quá tải; kèm <code>Retry-After</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note info"><strong>Thứ tự kiểm tra trong mọi endpoint:</strong> 401 (xác thực) → 403 (có quyền <code>resource:action</code>?) → 400 (validate) → 404 (tài nguyên tồn tại?) → 403/409 (quy tắc nghiệp vụ) → thực hiện + ghi audit log trong cùng transaction. Kiểm tra quyền trước 404 để người không có quyền không dò được id nào tồn tại.</div>
+  </section>
+
+  <!-- 2.3 -->
+  <section id="d3">
+    <h2><span class="num">2.3</span>Danh mục quyền và ma trận vai trò – quyền mặc định</h2>
+    <p>Quyền có dạng <code>resource:action</code>, là danh mục cố định được nạp khi triển khai (không tạo qua API, FR-08). Thao tác trên hồ sơ của chính mình (<code>/me</code>) không cần quyền riêng: mọi tài khoản đang hoạt động đều được phép.</p>
+
+    <div class="table-wrap">
+      <table class="matrix">
+        <thead>
+          <tr><th>Mã quyền</th><th>Mô tả</th><th>SUPER_ADMIN<br><span style="text-transform:none;font-weight:500">Quản trị viên</span></th><th>USER_MANAGER<br><span style="text-transform:none;font-weight:500">QL người dùng</span></th><th>AUDITOR<br><span style="text-transform:none;font-weight:500">Kiểm toán viên</span></th><th>MEMBER<br><span style="text-transform:none;font-weight:500">Thành viên</span></th></tr>
+        </thead>
+        <tbody>
+          <tr class="group"><td colspan="6">Người dùng</td></tr>
+          <tr><td><code>users:read</code></td><td>Xem danh sách, chi tiết, vai trò và quyền hiệu lực của user</td><td class="yes">✔</td><td class="yes">✔</td><td class="yes">✔</td><td class="no">—</td></tr>
+          <tr><td><code>users:create</code></td><td>Tạo tài khoản</td><td class="yes">✔</td><td class="yes">✔</td><td class="no">—</td><td class="no">—</td></tr>
+          <tr><td><code>users:update</code></td><td>Sửa thông tin tài khoản của người khác</td><td class="yes">✔</td><td class="yes">✔</td><td class="no">—</td><td class="no">—</td></tr>
+          <tr><td><code>users:lock</code></td><td>Khóa / mở khóa tài khoản</td><td class="yes">✔</td><td class="yes">✔</td><td class="no">—</td><td class="no">—</td></tr>
+          <tr><td><code>users:delete</code></td><td>Xóa tài khoản</td><td class="yes">✔</td><td class="no">—</td><td class="no">—</td><td class="no">—</td></tr>
+          <tr><td><code>users:assign-roles</code></td><td>Gán / gỡ vai trò cho user (luôn kèm kiểm tra BR-02)</td><td class="yes">✔</td><td class="scoped">✔*</td><td class="no">—</td><td class="no">—</td></tr>
+          <tr class="group"><td colspan="6">Vai trò &amp; quyền</td></tr>
+          <tr><td><code>roles:read</code></td><td>Xem vai trò, tập quyền, danh sách thành viên của vai trò</td><td class="yes">✔</td><td class="yes">✔</td><td class="yes">✔</td><td class="no">—</td></tr>
+          <tr><td><code>roles:create</code></td><td>Tạo vai trò</td><td class="yes">✔</td><td class="no">—</td><td class="no">—</td><td class="no">—</td></tr>
+          <tr><td><code>roles:update</code></td><td>Sửa tên, mô tả vai trò</td><td class="yes">✔</td><td class="no">—</td><td class="no">—</td><td class="no">—</td></tr>
+          <tr><td><code>roles:delete</code></td><td>Xóa vai trò</td><td class="yes">✔</td><td class="no">—</td><td class="no">—</td><td class="no">—</td></tr>
+          <tr><td><code>roles:assign-permissions</code></td><td>Cập nhật tập quyền của vai trò</td><td class="yes">✔</td><td class="no">—</td><td class="no">—</td><td class="no">—</td></tr>
+          <tr><td><code>permissions:read</code></td><td>Xem danh mục quyền</td><td class="yes">✔</td><td class="yes">✔</td><td class="yes">✔</td><td class="no">—</td></tr>
+          <tr class="group"><td colspan="6">Nhật ký</td></tr>
+          <tr><td><code>audit-logs:read</code></td><td>Xem nhật ký kiểm toán</td><td class="yes">✔</td><td class="no">—</td><td class="yes">✔</td><td class="no">—</td></tr>
+          <tr class="group"><td colspan="6">Không cần quyền (mọi tài khoản đang hoạt động)</td></tr>
+          <tr><td colspan="2">Xem/sửa hồ sơ của mình, đổi mật khẩu, đăng xuất (<code>/me</code>, <code>/auth/logout</code>)</td><td class="yes">✔</td><td class="yes">✔</td><td class="yes">✔</td><td class="yes">✔</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:13.5px;color:var(--muted)">✔* USER_MANAGER chỉ gán được vai trò có <code>permissions(role) ⊆ permissions(USER_MANAGER)</code>, tức là gán được MEMBER, AUDITOR… nhưng không gán được SUPER_ADMIN (BR-02). Cả 4 vai trò đều có <code>isSystem = true</code>: không xóa được, không đổi được tập quyền (BR-05). Mọi user mới mặc định có vai trò MEMBER.</p>
+  </section>
+
+  <!-- 2.4 -->
+  <section id="d4">
+    <h2><span class="num">2.4</span>Bảng tổng hợp endpoint</h2>
+    <p>Prefix <code>https://api.iam.example.edu.vn/v1</code>. Cột ★ đánh dấu các endpoint được đặc tả chi tiết ở mục 2.5.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Method</th><th>URI</th><th>Mô tả</th><th>Quyền yêu cầu</th><th>Thành công</th><th>★</th></tr></thead>
+        <tbody>
+          <tr class="group"><td colspan="6">Xác thực (FR-01)</td></tr>
+          <tr><td><span class="m m-post">POST</span></td><td class="nowrap"><code>/auth/login</code></td><td>Đăng nhập bằng email + mật khẩu</td><td>Công khai</td><td class="sc sc-2">200</td><td>1</td></tr>
+          <tr><td><span class="m m-post">POST</span></td><td class="nowrap"><code>/auth/refresh</code></td><td>Đổi refresh token lấy access token mới</td><td>Refresh token (cookie)</td><td class="sc sc-2">200</td><td>2</td></tr>
+          <tr><td><span class="m m-post">POST</span></td><td class="nowrap"><code>/auth/logout</code></td><td>Đăng xuất, thu hồi phiên hiện tại</td><td>Đã đăng nhập</td><td class="sc sc-2">204</td><td></td></tr>
+          <tr class="group"><td colspan="6">Hồ sơ cá nhân (FR-02)</td></tr>
+          <tr><td><span class="m m-get">GET</span></td><td class="nowrap"><code>/me</code></td><td>Hồ sơ của mình + vai trò + quyền hiệu lực</td><td>Đã đăng nhập</td><td class="sc sc-2">200</td><td></td></tr>
+          <tr><td><span class="m m-patch">PATCH</span></td><td class="nowrap"><code>/me</code></td><td>Sửa <code>fullName</code>, <code>phone</code></td><td>Đã đăng nhập</td><td class="sc sc-2">200</td><td></td></tr>
+          <tr><td><span class="m m-put">PUT</span></td><td class="nowrap"><code>/me/password</code></td><td>Đổi mật khẩu (gửi kèm mật khẩu hiện tại)</td><td>Đã đăng nhập</td><td class="sc sc-2">204</td><td></td></tr>
+          <tr class="group"><td colspan="6">Người dùng (FR-03, FR-04, FR-05)</td></tr>
+          <tr><td><span class="m m-get">GET</span></td><td class="nowrap"><code>/users</code></td><td>Danh sách: tìm, lọc, sắp xếp, phân trang</td><td><code>users:read</code></td><td class="sc sc-2">200</td><td>3</td></tr>
+          <tr><td><span class="m m-post">POST</span></td><td class="nowrap"><code>/users</code></td><td>Tạo user</td><td><code>users:create</code> (+ <code>users:assign-roles</code> nếu kèm <code>roleIds</code>)</td><td class="sc sc-2">201</td><td>4</td></tr>
+          <tr><td><span class="m m-get">GET</span></td><td class="nowrap"><code>/users/{userId}</code></td><td>Chi tiết user</td><td><code>users:read</code></td><td class="sc sc-2">200</td><td></td></tr>
+          <tr><td><span class="m m-patch">PATCH</span></td><td class="nowrap"><code>/users/{userId}</code></td><td>Cập nhật một phần (<code>fullName</code>, <code>phone</code>, <code>email</code>)</td><td><code>users:update</code></td><td class="sc sc-2">200</td><td></td></tr>
+          <tr><td><span class="m m-put">PUT</span></td><td class="nowrap"><code>/users/{userId}/status</code></td><td>Khóa / mở khóa</td><td><code>users:lock</code></td><td class="sc sc-2">200</td><td>5</td></tr>
+          <tr><td><span class="m m-delete">DELETE</span></td><td class="nowrap"><code>/users/{userId}</code></td><td>Xóa user (soft delete)</td><td><code>users:delete</code></td><td class="sc sc-2">204</td><td>6</td></tr>
+          <tr><td><span class="m m-get">GET</span></td><td class="nowrap"><code>/users/{userId}/roles</code></td><td>Vai trò của user</td><td><code>users:read</code></td><td class="sc sc-2">200</td><td></td></tr>
+          <tr><td><span class="m m-put">PUT</span></td><td class="nowrap"><code>/users/{userId}/roles/{roleId}</code></td><td>Gán vai trò (idempotent)</td><td><code>users:assign-roles</code></td><td class="sc sc-2">201 / 200</td><td>7</td></tr>
+          <tr><td><span class="m m-delete">DELETE</span></td><td class="nowrap"><code>/users/{userId}/roles/{roleId}</code></td><td>Gỡ vai trò</td><td><code>users:assign-roles</code></td><td class="sc sc-2">204</td><td></td></tr>
+          <tr><td><span class="m m-get">GET</span></td><td class="nowrap"><code>/users/{userId}/permissions</code></td><td>Quyền hiệu lực của user</td><td><code>users:read</code></td><td class="sc sc-2">200</td><td></td></tr>
+          <tr class="group"><td colspan="6">Vai trò (FR-06, FR-07)</td></tr>
+          <tr><td><span class="m m-get">GET</span></td><td class="nowrap"><code>/roles</code></td><td>Danh sách vai trò</td><td><code>roles:read</code></td><td class="sc sc-2">200</td><td></td></tr>
+          <tr><td><span class="m m-post">POST</span></td><td class="nowrap"><code>/roles</code></td><td>Tạo vai trò (kèm tập quyền ban đầu)</td><td><code>roles:create</code></td><td class="sc sc-2">201</td><td></td></tr>
+          <tr><td><span class="m m-get">GET</span></td><td class="nowrap"><code>/roles/{roleId}</code></td><td>Chi tiết vai trò</td><td><code>roles:read</code></td><td class="sc sc-2">200</td><td></td></tr>
+          <tr><td><span class="m m-patch">PATCH</span></td><td class="nowrap"><code>/roles/{roleId}</code></td><td>Sửa tên, mô tả</td><td><code>roles:update</code></td><td class="sc sc-2">200</td><td></td></tr>
+          <tr><td><span class="m m-delete">DELETE</span></td><td class="nowrap"><code>/roles/{roleId}</code></td><td>Xóa vai trò</td><td><code>roles:delete</code></td><td class="sc sc-2">204</td><td>9</td></tr>
+          <tr><td><span class="m m-get">GET</span></td><td class="nowrap"><code>/roles/{roleId}/permissions</code></td><td>Tập quyền của vai trò</td><td><code>roles:read</code></td><td class="sc sc-2">200</td><td></td></tr>
+          <tr><td><span class="m m-put">PUT</span></td><td class="nowrap"><code>/roles/{roleId}/permissions</code></td><td>Thay thế toàn bộ tập quyền</td><td><code>roles:assign-permissions</code></td><td class="sc sc-2">200</td><td>8</td></tr>
+          <tr><td><span class="m m-get">GET</span></td><td class="nowrap"><code>/roles/{roleId}/users</code></td><td>User đang mang vai trò (phân trang)</td><td><code>roles:read</code> + <code>users:read</code></td><td class="sc sc-2">200</td><td></td></tr>
+          <tr class="group"><td colspan="6">Quyền &amp; nhật ký (FR-08, FR-09)</td></tr>
+          <tr><td><span class="m m-get">GET</span></td><td class="nowrap"><code>/permissions</code></td><td>Danh mục quyền (chỉ đọc)</td><td><code>permissions:read</code></td><td class="sc sc-2">200</td><td></td></tr>
+          <tr><td><span class="m m-get">GET</span></td><td class="nowrap"><code>/audit-logs</code></td><td>Nhật ký: lọc theo người thực hiện, hành động, thời gian</td><td><code>audit-logs:read</code></td><td class="sc sc-2">200</td><td>10</td></tr>
+          <tr><td><span class="m m-get">GET</span></td><td class="nowrap"><code>/audit-logs/{logId}</code></td><td>Chi tiết một dòng nhật ký</td><td><code>audit-logs:read</code></td><td class="sc sc-2">200</td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">Không có <code>POST/PUT/DELETE /permissions</code> (danh mục cố định) và không có <code>PUT/PATCH/DELETE /audit-logs</code> (append-only). Gọi các method này trả <code>405 Method Not Allowed</code> kèm header <code>Allow: GET</code>.</div>
+  </section>
+
+  <!-- 2.5 -->
+  <section id="d5">
+    <h2><span class="num">2.5</span>Đặc tả chi tiết 10 endpoint</h2>
+    <p>Các lỗi chung <span class="sc sc-4">401</span>, <span class="sc sc-4">429</span>, <span class="sc sc-5">500</span> có cùng body ở mọi endpoint, ví dụ:</p>
+<pre><code><span class="st">HTTP/1.1 401 Unauthorized</span>
+<span class="h">WWW-Authenticate:</span> Bearer error="invalid_token", error_description="expired"
+{ <span class="s">"error"</span>: { <span class="s">"code"</span>: <span class="s">"TOKEN_EXPIRED"</span>, <span class="s">"message"</span>: <span class="s">"Phiên đăng nhập đã hết hạn."</span>, <span class="s">"requestId"</span>: <span class="s">"req_9f2a"</span> } }
+
+<span class="st">HTTP/1.1 429 Too Many Requests</span>
+<span class="h">Retry-After:</span> 30
+<span class="h">RateLimit-Limit:</span> 300   <span class="h">RateLimit-Remaining:</span> 0   <span class="h">RateLimit-Reset:</span> 30
+{ <span class="s">"error"</span>: { <span class="s">"code"</span>: <span class="s">"RATE_LIMITED"</span>, <span class="s">"message"</span>: <span class="s">"Quá nhiều yêu cầu, thử lại sau 30 giây."</span>, <span class="s">"requestId"</span>: <span class="s">"req_9f2b"</span> } }
+
+<span class="st">HTTP/1.1 500 Internal Server Error</span>
+{ <span class="s">"error"</span>: { <span class="s">"code"</span>: <span class="s">"INTERNAL_ERROR"</span>, <span class="s">"message"</span>: <span class="s">"Đã có lỗi xảy ra. Vui lòng thử lại."</span>, <span class="s">"requestId"</span>: <span class="s">"req_9f2c"</span> } }</code></pre>
+
+    <!-- EP1 -->
+    <div class="ep" id="ep1">
+      <div class="ep-head">
+        <p class="title">1. Đăng nhập</p>
+        <div class="line"><span class="m m-post">POST</span><span class="path">/v1/auth/login</span></div>
+        <div class="perm">Quyền: công khai · Rate limit: 10 request/phút/IP · Ghi audit: <code>auth.login.success</code> / <code>auth.login.failure</code> (BR-08)</div>
+      </div>
+      <div class="ep-body">
+        <h4>Request</h4>
+<pre><code><span class="k">POST</span> /v1/auth/login HTTP/1.1
+<span class="h">Host:</span> api.iam.example.edu.vn
+<span class="h">Origin:</span> https://admin.example.edu.vn
+<span class="h">Content-Type:</span> application/json; charset=utf-8
+
+{ <span class="s">"email"</span>: <span class="s">"an.nguyen@example.edu.vn"</span>, <span class="s">"password"</span>: <span class="s">"S3cure!Passw0rd"</span> }</code></pre>
+        <h4>Thành công</h4>
+<pre><code><span class="st">HTTP/1.1 200 OK</span>
+<span class="h">Cache-Control:</span> no-store
+<span class="h">Set-Cookie:</span> refresh_token=rt_8kq2...; HttpOnly; Secure; SameSite=Strict; Path=/v1/auth; Max-Age=1209600
+
+{
+  <span class="s">"data"</span>: {
+    <span class="s">"accessToken"</span>: <span class="s">"eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9..."</span>,
+    <span class="s">"tokenType"</span>: <span class="s">"Bearer"</span>,
+    <span class="s">"expiresIn"</span>: 900,
+    <span class="s">"user"</span>: { <span class="s">"id"</span>: 5, <span class="s">"email"</span>: <span class="s">"an.nguyen@example.edu.vn"</span>, <span class="s">"fullName"</span>: <span class="s">"Nguyễn Văn An"</span>,
+              <span class="s">"roles"</span>: [<span class="s">"USER_MANAGER"</span>], <span class="s">"mustChangePassword"</span>: false }
+  }
+}</code></pre>
+        <p style="font-size:14px">Access token chỉ chứa <code>sub</code> (user id), <code>sid</code> (session id), <code>exp</code>; không chứa quyền, để thu hồi quyền có hiệu lực ngay (BR-07).</p>
+        <h4>Lỗi</h4>
+        <div class="table-wrap"><table>
+          <thead><tr><th>HTTP</th><th>code</th><th>Trường hợp</th></tr></thead>
+          <tbody>
+            <tr><td class="sc sc-4">400</td><td><code>VALIDATION_FAILED</code></td><td>Thiếu <code>email</code>/<code>password</code>, email sai định dạng.</td></tr>
+            <tr><td class="sc sc-4">400</td><td><code>MALFORMED_JSON</code></td><td>Body không parse được.</td></tr>
+            <tr><td class="sc sc-4">401</td><td><code>INVALID_CREDENTIALS</code></td><td>Email không tồn tại <strong>hoặc</strong> sai mật khẩu: cùng một thông báo, cùng thời gian phản hồi.</td></tr>
+            <tr><td class="sc sc-4">403</td><td><code>ACCOUNT_LOCKED</code></td><td>Tài khoản bị khóa (BR-09). Chỉ trả khi mật khẩu đúng, tránh dò tài khoản.</td></tr>
+            <tr><td class="sc sc-4">415</td><td><code>UNSUPPORTED_MEDIA_TYPE</code></td><td>Không gửi JSON.</td></tr>
+            <tr><td class="sc sc-4">429</td><td><code>LOGIN_TEMPORARILY_BLOCKED</code></td><td>Sai quá 5 lần trong 15 phút với tài khoản này (BR-09).</td></tr>
+            <tr><td class="sc sc-4">429</td><td><code>RATE_LIMITED</code></td><td>IP vượt 10 request/phút.</td></tr>
+            <tr><td class="sc sc-5">500</td><td><code>INTERNAL_ERROR</code></td><td>Lỗi server.</td></tr>
+          </tbody>
+        </table></div>
+<pre><code><span class="st">HTTP/1.1 401 Unauthorized</span>
+{ <span class="s">"error"</span>: { <span class="s">"code"</span>: <span class="s">"INVALID_CREDENTIALS"</span>, <span class="s">"message"</span>: <span class="s">"Email hoặc mật khẩu không đúng."</span>, <span class="s">"requestId"</span>: <span class="s">"req_a11"</span> } }
+
+<span class="st">HTTP/1.1 403 Forbidden</span>
+{ <span class="s">"error"</span>: { <span class="s">"code"</span>: <span class="s">"ACCOUNT_LOCKED"</span>, <span class="s">"message"</span>: <span class="s">"Tài khoản đã bị khóa. Liên hệ quản trị viên."</span>, <span class="s">"requestId"</span>: <span class="s">"req_a12"</span> } }
+
+<span class="st">HTTP/1.1 429 Too Many Requests</span>
+<span class="h">Retry-After:</span> 720
+{ <span class="s">"error"</span>: { <span class="s">"code"</span>: <span class="s">"LOGIN_TEMPORARILY_BLOCKED"</span>,
+             <span class="s">"message"</span>: <span class="s">"Đăng nhập sai quá nhiều lần. Thử lại sau 12 phút."</span>, <span class="s">"requestId"</span>: <span class="s">"req_a13"</span> } }</code></pre>
+      </div>
+    </div>
+
+    <!-- EP2 -->
+    <div class="ep" id="ep2">
+      <div class="ep-head">
+        <p class="title">2. Làm mới token</p>
+        <div class="line"><span class="m m-post">POST</span><span class="path">/v1/auth/refresh</span></div>
+        <div class="perm">Quyền: cần refresh token hợp lệ (cookie HttpOnly) · CORS có credentials · Refresh token xoay vòng sau mỗi lần dùng</div>
+      </div>
+      <div class="ep-body">
+        <h4>Request</h4>
+<pre><code><span class="k">POST</span> /v1/auth/refresh HTTP/1.1
+<span class="h">Origin:</span> https://admin.example.edu.vn
+<span class="h">Cookie:</span> refresh_token=rt_8kq2...
+<span class="c">// fetch(url, { method: "POST", credentials: "include" })</span></code></pre>
+        <h4>Thành công</h4>
+<pre><code><span class="st">HTTP/1.1 200 OK</span>
+<span class="h">Cache-Control:</span> no-store
+<span class="h">Set-Cookie:</span> refresh_token=rt_Zp71...; HttpOnly; Secure; SameSite=Strict; Path=/v1/auth; Max-Age=1209600
+
+{ <span class="s">"data"</span>: { <span class="s">"accessToken"</span>: <span class="s">"eyJhbGciOi..."</span>, <span class="s">"tokenType"</span>: <span class="s">"Bearer"</span>, <span class="s">"expiresIn"</span>: 900 } }</code></pre>
+        <h4>Lỗi</h4>
+        <div class="table-wrap"><table>
+          <thead><tr><th>HTTP</th><th>code</th><th>Trường hợp</th></tr></thead>
+          <tbody>
+            <tr><td class="sc sc-4">401</td><td><code>INVALID_REFRESH_TOKEN</code></td><td>Không có cookie, token hết hạn, đã thu hồi (đăng xuất), hoặc <strong>bị dùng lại</strong>. Dùng lại token cũ là dấu hiệu bị đánh cắp: thu hồi toàn bộ phiên của user.</td></tr>
+            <tr><td class="sc sc-4">403</td><td><code>ACCOUNT_LOCKED</code></td><td>Tài khoản bị khóa sau khi đăng nhập (BR-07, BR-09).</td></tr>
+            <tr><td class="sc sc-4">429</td><td><code>RATE_LIMITED</code></td><td>Vượt hạn mức.</td></tr>
+            <tr><td class="sc sc-5">500</td><td><code>INTERNAL_ERROR</code></td><td>Lỗi server.</td></tr>
+          </tbody>
+        </table></div>
+<pre><code><span class="st">HTTP/1.1 401 Unauthorized</span>
+<span class="h">Set-Cookie:</span> refresh_token=; Path=/v1/auth; Max-Age=0
+{ <span class="s">"error"</span>: { <span class="s">"code"</span>: <span class="s">"INVALID_REFRESH_TOKEN"</span>, <span class="s">"message"</span>: <span class="s">"Phiên đăng nhập không còn hiệu lực. Vui lòng đăng nhập lại."</span>, <span class="s">"requestId"</span>: <span class="s">"req_b21"</span> } }</code></pre>
+      </div>
+    </div>
+
+    <!-- EP3 -->
+    <div class="ep" id="ep3">
+      <div class="ep-head">
+        <p class="title">3. Danh sách người dùng (lọc, sắp xếp, phân trang)</p>
+        <div class="line"><span class="m m-get">GET</span><span class="path">/v1/users</span></div>
+        <div class="perm">Quyền: <code>users:read</code> (SUPER_ADMIN, USER_MANAGER, AUDITOR)</div>
+      </div>
+      <div class="ep-body">
+        <h4>Tham số query</h4>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Tham số</th><th>Kiểu</th><th>Mô tả</th></tr></thead>
+          <tbody>
+            <tr><td><code>q</code></td><td>string, 2–100 ký tự</td><td>Tìm gần đúng theo <code>fullName</code> hoặc <code>email</code></td></tr>
+            <tr><td><code>status</code></td><td><code>active</code> | <code>locked</code></td><td>Lọc theo trạng thái</td></tr>
+            <tr><td><code>roleId</code></td><td>integer, lặp được</td><td><code>roleId=2&amp;roleId=3</code>: user có ít nhất một trong các vai trò</td></tr>
+            <tr><td><code>createdFrom</code>, <code>createdTo</code></td><td>ISO 8601 date/datetime</td><td>Khoảng ngày tạo (bao gồm hai đầu)</td></tr>
+            <tr><td><code>sort</code></td><td>string</td><td>Một trong <code>createdAt</code>, <code>fullName</code>, <code>email</code>, <code>lastLoginAt</code>; tiền tố <code>-</code> là giảm dần. Mặc định <code>-createdAt</code></td></tr>
+            <tr><td><code>page</code>, <code>pageSize</code></td><td>integer</td><td>Mặc định 1 và 20; <code>pageSize</code> tối đa 100</td></tr>
+          </tbody>
+        </table></div>
+        <h4>Request</h4>
+<pre><code><span class="k">GET</span> /v1/users?q=nguyen&amp;status=active&amp;roleId=3&amp;createdFrom=2026-09-01&amp;createdTo=2026-10-31&amp;sort=-createdAt&amp;page=2&amp;pageSize=20 HTTP/1.1
+<span class="h">Authorization:</span> Bearer eyJhbGciOi...
+<span class="h">Accept:</span> application/json</code></pre>
+        <h4>Thành công</h4>
+<pre><code><span class="st">HTTP/1.1 200 OK</span>
+<span class="h">Cache-Control:</span> private, no-cache
+<span class="h">ETag:</span> W/"users-p2-7c1e"
+<span class="h">RateLimit-Limit:</span> 300   <span class="h">RateLimit-Remaining:</span> 287   <span class="h">RateLimit-Reset:</span> 41
+
+{
+  <span class="s">"data"</span>: [
+    { <span class="s">"id"</span>: 1024, <span class="s">"email"</span>: <span class="s">"binh.nguyen@example.edu.vn"</span>, <span class="s">"fullName"</span>: <span class="s">"Nguyễn Thị Bình"</span>, <span class="s">"phone"</span>: null,
+      <span class="s">"status"</span>: <span class="s">"active"</span>, <span class="s">"roles"</span>: [{ <span class="s">"id"</span>: 3, <span class="s">"code"</span>: <span class="s">"AUDITOR"</span>, <span class="s">"name"</span>: <span class="s">"Kiểm toán viên"</span> }],
+      <span class="s">"createdAt"</span>: <span class="s">"2026-10-30T02:11:00Z"</span>, <span class="s">"lastLoginAt"</span>: <span class="s">"2026-11-29T07:45:00Z"</span> },
+    <span class="c">// ... 19 phần tử nữa</span>
+  ],
+  <span class="s">"meta"</span>: { <span class="s">"page"</span>: 2, <span class="s">"pageSize"</span>: 20, <span class="s">"totalItems"</span>: 137, <span class="s">"totalPages"</span>: 7 },
+  <span class="s">"links"</span>: {
+    <span class="s">"self"</span>:  <span class="s">"/v1/users?q=nguyen&amp;status=active&amp;roleId=3&amp;...&amp;page=2&amp;pageSize=20"</span>,
+    <span class="s">"first"</span>: <span class="s">"/v1/users?...&amp;page=1&amp;pageSize=20"</span>,
+    <span class="s">"prev"</span>:  <span class="s">"/v1/users?...&amp;page=1&amp;pageSize=20"</span>,
+    <span class="s">"next"</span>:  <span class="s">"/v1/users?...&amp;page=3&amp;pageSize=20"</span>,
+    <span class="s">"last"</span>:  <span class="s">"/v1/users?...&amp;page=7&amp;pageSize=20"</span>
+  }
+}</code></pre>
+        <p style="font-size:14px">Không có kết quả, hoặc <code>page</code> vượt quá <code>totalPages</code>: vẫn trả <code>200</code> với <code>data: []</code> (danh sách rỗng là kết quả hợp lệ, không phải 404). Gửi <code>If-None-Match</code> khớp ETag thì trả <code>304</code>, không có body.</p>
+        <h4>Lỗi</h4>
+        <div class="table-wrap"><table>
+          <thead><tr><th>HTTP</th><th>code</th><th>Trường hợp</th></tr></thead>
+          <tbody>
+            <tr><td class="sc sc-4">400</td><td><code>VALIDATION_FAILED</code></td><td><code>pageSize</code> &gt; 100 hoặc &lt; 1; <code>page</code> &lt; 1; <code>status</code> không thuộc enum; <code>sort</code> theo trường không cho phép; ngày sai định dạng; <code>createdFrom</code> &gt; <code>createdTo</code>; <code>q</code> quá ngắn/dài; <code>roleId</code> không phải số.</td></tr>
+            <tr><td class="sc sc-4">401</td><td><code>UNAUTHENTICATED</code> / <code>TOKEN_EXPIRED</code></td><td>Thiếu, sai, hoặc hết hạn access token.</td></tr>
+            <tr><td class="sc sc-4">403</td><td><code>PERMISSION_DENIED</code></td><td>Không có <code>users:read</code> (vd. MEMBER).</td></tr>
+            <tr><td class="sc sc-4">403</td><td><code>ACCOUNT_LOCKED</code></td><td>Tài khoản người gọi vừa bị khóa (token còn hạn nhưng bị từ chối, BR-07).</td></tr>
+            <tr><td class="sc sc-4">429</td><td><code>RATE_LIMITED</code></td><td>Vượt 300 request/phút.</td></tr>
+            <tr><td class="sc sc-5">500</td><td><code>INTERNAL_ERROR</code></td><td>Lỗi server.</td></tr>
+          </tbody>
+        </table></div>
+<pre><code><span class="st">HTTP/1.1 400 Bad Request</span>
+{ <span class="s">"error"</span>: { <span class="s">"code"</span>: <span class="s">"VALIDATION_FAILED"</span>, <span class="s">"message"</span>: <span class="s">"Tham số truy vấn không hợp lệ."</span>,
+    <span class="s">"details"</span>: [
+      { <span class="s">"field"</span>: <span class="s">"pageSize"</span>, <span class="s">"issue"</span>: <span class="s">"OUT_OF_RANGE"</span>, <span class="s">"message"</span>: <span class="s">"pageSize phải từ 1 đến 100."</span> },
+      { <span class="s">"field"</span>: <span class="s">"sort"</span>, <span class="s">"issue"</span>: <span class="s">"NOT_ALLOWED"</span>, <span class="s">"message"</span>: <span class="s">"Không thể sắp xếp theo 'passwordHash'."</span> }
+    ], <span class="s">"requestId"</span>: <span class="s">"req_c31"</span> } }
+
+<span class="st">HTTP/1.1 403 Forbidden</span>
+{ <span class="s">"error"</span>: { <span class="s">"code"</span>: <span class="s">"PERMISSION_DENIED"</span>, <span class="s">"message"</span>: <span class="s">"Bạn không có quyền xem danh sách người dùng."</span>,
+             <span class="s">"details"</span>: [{ <span class="s">"requiredPermission"</span>: <span class="s">"users:read"</span> }], <span class="s">"requestId"</span>: <span class="s">"req_c32"</span> } }</code></pre>
+      </div>
+    </div>
+
+    <!-- EP4 -->
+    <div class="ep" id="ep4">
+      <div class="ep-head">
+        <p class="title">4. Tạo người dùng</p>
+        <div class="line"><span class="m m-post">POST</span><span class="path">/v1/users</span></div>
+        <div class="perm">Quyền: <code>users:create</code>; nếu có <code>roleIds</code> thì cần thêm <code>users:assign-roles</code> và thỏa BR-02 · Ghi audit: <code>user.create</code></div>
+      </div>
+      <div class="ep-body">
+        <h4>Request</h4>
+<pre><code><span class="k">POST</span> /v1/users HTTP/1.1
+<span class="h">Authorization:</span> Bearer eyJhbGciOi...
+<span class="h">Content-Type:</span> application/json; charset=utf-8
+
+{
+  <span class="s">"email"</span>: <span class="s">"cuong.le@example.edu.vn"</span>,
+  <span class="s">"fullName"</span>: <span class="s">"Lê Văn Cường"</span>,
+  <span class="s">"phone"</span>: <span class="s">"0987654321"</span>,
+  <span class="s">"password"</span>: <span class="s">"Tmp#2026-cuong.LE"</span>,
+  <span class="s">"roleIds"</span>: [4]
+}</code></pre>
+        <p style="font-size:14px">Ràng buộc: <code>email</code> bắt buộc, đúng định dạng, duy nhất không phân biệt hoa thường (BR-01). <code>fullName</code> bắt buộc, 2–100 ký tự. <code>phone</code> tùy chọn, dạng <code>^0\d{9}$</code>. <code>password</code> bắt buộc, ≥ 12 ký tự, đủ chữ hoa/thường/số/ký tự đặc biệt, không nằm trong danh sách mật khẩu phổ biến. <code>roleIds</code> tùy chọn, mặc định <code>[MEMBER]</code>. User mới có <code>status = "active"</code>, <code>mustChangePassword = true</code>. Không nhận trường <code>status</code>, <code>id</code>, <code>createdAt</code>.</p>
+        <h4>Thành công</h4>
+<pre><code><span class="st">HTTP/1.1 201 Created</span>
+<span class="h">Location:</span> /v1/users/1101
+<span class="h">ETag:</span> "u1101-v1"
+
+{
+  <span class="s">"data"</span>: {
+    <span class="s">"id"</span>: 1101, <span class="s">"email"</span>: <span class="s">"cuong.le@example.edu.vn"</span>, <span class="s">"fullName"</span>: <span class="s">"Lê Văn Cường"</span>, <span class="s">"phone"</span>: <span class="s">"0987654321"</span>,
+    <span class="s">"status"</span>: <span class="s">"active"</span>, <span class="s">"mustChangePassword"</span>: true,
+    <span class="s">"roles"</span>: [{ <span class="s">"id"</span>: 4, <span class="s">"code"</span>: <span class="s">"MEMBER"</span>, <span class="s">"name"</span>: <span class="s">"Thành viên"</span> }],
+    <span class="s">"createdAt"</span>: <span class="s">"2026-11-30T08:15:00Z"</span>, <span class="s">"lastLoginAt"</span>: null
+  }
+}</code></pre>
+        <h4>Lỗi</h4>
+        <div class="table-wrap"><table>
+          <thead><tr><th>HTTP</th><th>code</th><th>Trường hợp</th></tr></thead>
+          <tbody>
+            <tr><td class="sc sc-4">400</td><td><code>VALIDATION_FAILED</code></td><td>Thiếu/sai <code>email</code>, <code>fullName</code>, <code>password</code>; mật khẩu yếu; <code>phone</code> sai; <code>roleIds</code> chứa id không tồn tại; có trường lạ (<code>role</code>, <code>status</code>…).</td></tr>
+            <tr><td class="sc sc-4">400</td><td><code>MALFORMED_JSON</code></td><td>Body không parse được.</td></tr>
+            <tr><td class="sc sc-4">401</td><td><code>UNAUTHENTICATED</code> / <code>TOKEN_EXPIRED</code></td><td>Token không hợp lệ.</td></tr>
+            <tr><td class="sc sc-4">403</td><td><code>PERMISSION_DENIED</code></td><td>Thiếu <code>users:create</code>, hoặc gửi <code>roleIds</code> nhưng thiếu <code>users:assign-roles</code>.</td></tr>
+            <tr><td class="sc sc-4">403</td><td><code>PRIVILEGE_ESCALATION</code></td><td>Một vai trò trong <code>roleIds</code> chứa quyền mà người tạo không có (BR-02).</td></tr>
+            <tr><td class="sc sc-4">409</td><td><code>EMAIL_ALREADY_EXISTS</code></td><td>Email đã được dùng (BR-01).</td></tr>
+            <tr><td class="sc sc-4">415</td><td><code>UNSUPPORTED_MEDIA_TYPE</code></td><td>Không phải JSON.</td></tr>
+            <tr><td class="sc sc-4">429</td><td><code>RATE_LIMITED</code></td><td>Vượt hạn mức.</td></tr>
+            <tr><td class="sc sc-5">500</td><td><code>INTERNAL_ERROR</code></td><td>Lỗi server.</td></tr>
+          </tbody>
+        </table></div>
+<pre><code><span class="st">HTTP/1.1 400 Bad Request</span>
+{ <span class="s">"error"</span>: { <span class="s">"code"</span>: <span class="s">"VALIDATION_FAILED"</span>, <span class="s">"message"</span>: <span class="s">"Dữ liệu không hợp lệ."</span>,
+    <span class="s">"details"</span>: [
+      { <span class="s">"field"</span>: <span class="s">"email"</span>, <span class="s">"issue"</span>: <span class="s">"REQUIRED"</span>, <span class="s">"message"</span>: <span class="s">"Email là bắt buộc."</span> },
+      { <span class="s">"field"</span>: <span class="s">"password"</span>, <span class="s">"issue"</span>: <span class="s">"TOO_WEAK"</span>, <span class="s">"message"</span>: <span class="s">"Mật khẩu tối thiểu 12 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt."</span> },
+      { <span class="s">"field"</span>: <span class="s">"role"</span>, <span class="s">"issue"</span>: <span class="s">"UNKNOWN_FIELD"</span>, <span class="s">"message"</span>: <span class="s">"Trường không được phép."</span> }
+    ], <span class="s">"requestId"</span>: <span class="s">"req_d41"</span> } }
+
+<span class="st">HTTP/1.1 403 Forbidden</span>
+{ <span class="s">"error"</span>: { <span class="s">"code"</span>: <span class="s">"PRIVILEGE_ESCALATION"</span>, <span class="s">"message"</span>: <span class="s">"Bạn không thể gán vai trò có quyền mà bạn không sở hữu."</span>,
+             <span class="s">"details"</span>: [{ <span class="s">"roleId"</span>: 1, <span class="s">"missingPermissions"</span>: [<span class="s">"roles:delete"</span>, <span class="s">"users:delete"</span>] }], <span class="s">"requestId"</span>: <span class="s">"req_d42"</span> } }
+
+<span class="st">HTTP/1.1 409 Conflict</span>
+{ <span class="s">"error"</span>: { <span class="s">"code"</span>: <span class="s">"EMAIL_ALREADY_EXISTS"</span>, <span class="s">"message"</span>: <span class="s">"Email này đã được sử dụng."</span>,
+             <span class="s">"details"</span>: [{ <span class="s">"field"</span>: <span class="s">"email"</span> }], <span class="s">"requestId"</span>: <span class="s">"req_d43"</span> } }</code></pre>
+      </div>
+    </div>
+
+    <!-- EP5 -->
+    <div class="ep" id="ep5">
+      <div class="ep-head">
+        <p class="title">5. Khóa / mở khóa người dùng</p>
+        <div class="line"><span class="m m-put">PUT</span><span class="path">/v1/users/{userId}/status</span></div>
+        <div class="perm">Quyền: <code>users:lock</code> · Idempotent: khóa một tài khoản đã khóa vẫn trả 200 · Ghi audit: <code>user.lock</code> / <code>user.unlock</code></div>
+      </div>
+      <div class="ep-body">
+        <h4>Request</h4>
+<pre><code><span class="k">PUT</span> /v1/users/1024/status HTTP/1.1
+<span class="h">Authorization:</span> Bearer eyJhbGciOi...
+<span class="h">Content-Type:</span> application/json; charset=utf-8
+
+{ <span class="s">"status"</span>: <span class="s">"locked"</span>, <span class="s">"reason"</span>: <span class="s">"Nghi ngờ lộ mật khẩu"</span> }</code></pre>
+        <h4>Thành công</h4>
+<pre><code><span class="st">HTTP/1.1 200 OK</span>
+{ <span class="s">"data"</span>: { <span class="s">"userId"</span>: 1024, <span class="s">"status"</span>: <span class="s">"locked"</span>, <span class="s">"reason"</span>: <span class="s">"Nghi ngờ lộ mật khẩu"</span>,
+            <span class="s">"changedBy"</span>: 5, <span class="s">"changedAt"</span>: <span class="s">"2026-11-30T08:20:00Z"</span> } }</code></pre>
+        <p style="font-size:14px">Khi khóa: thu hồi mọi refresh token của user. Các access token còn hạn bị từ chối ngay từ request kế tiếp vì middleware kiểm tra <code>status</code> (BR-07, BR-09).</p>
+        <h4>Lỗi</h4>
+        <div class="table-wrap"><table>
+          <thead><tr><th>HTTP</th><th>code</th><th>Trường hợp</th></tr></thead>
+          <tbody>
+            <tr><td class="sc sc-4">400</td><td><code>VALIDATION_FAILED</code></td><td><code>status</code> thiếu hoặc khác <code>active</code>/<code>locked</code>; <code>reason</code> quá 500 ký tự; <code>userId</code> không phải số.</td></tr>
+            <tr><td class="sc sc-4">401</td><td><code>UNAUTHENTICATED</code> / <code>TOKEN_EXPIRED</code></td><td>Token không hợp lệ.</td></tr>
+            <tr><td class="sc sc-4">403</td><td><code>PERMISSION_DENIED</code></td><td>Thiếu <code>users:lock</code>.</td></tr>
+            <tr><td class="sc sc-4">403</td><td><code>SELF_ACTION_FORBIDDEN</code></td><td>Tự khóa tài khoản của mình (BR-03).</td></tr>
+            <tr><td class="sc sc-4">403</td><td><code>PRIVILEGE_ESCALATION</code></td><td>Khóa người có quyền mà mình không có (vd. USER_MANAGER khóa SUPER_ADMIN).</td></tr>
+            <tr><td class="sc sc-4">404</td><td><code>USER_NOT_FOUND</code></td><td>Không có user, hoặc user đã bị xóa.</td></tr>
+            <tr><td class="sc sc-4">409</td><td><code>LAST_SUPER_ADMIN</code></td><td>Khóa SUPER_ADMIN đang hoạt động cuối cùng (BR-04).</td></tr>
+            <tr><td class="sc sc-4">415</td><td><code>UNSUPPORTED_MEDIA_TYPE</code></td><td>Không phải JSON.</td></tr>
+            <tr><td class="sc sc-4">429</td><td><code>RATE_LIMITED</code></td><td>Vượt hạn mức.</td></tr>
+            <tr><td class="sc sc-5">500</td><td><code>INTERNAL_ERROR</code></td><td>Lỗi server.</td></tr>
+          </tbody>
+        </table></div>
+<pre><code><span class="st">HTTP/1.1 403 Forbidden</span>
+{ <span class="s">"error"</span>: { <span class="s">"code"</span>: <span class="s">"SELF_ACTION_FORBIDDEN"</span>, <span class="s">"message"</span>: <span class="s">"Bạn không thể tự khóa tài khoản của mình."</span>, <span class="s">"requestId"</span>: <span class="s">"req_e51"</span> } }
+
+<span class="st">HTTP/1.1 409 Conflict</span>
+{ <span class="s">"error"</span>: { <span class="s">"code"</span>: <span class="s">"LAST_SUPER_ADMIN"</span>, <span class="s">"message"</span>: <span class="s">"Hệ thống phải còn ít nhất một quản trị viên tối cao đang hoạt động."</span>, <span class="s">"requestId"</span>: <span class="s">"req_e52"</span> } }</code></pre>
+      </div>
+    </div>
+
+    <!-- EP6 -->
+    <div class="ep" id="ep6">
+      <div class="ep-head">
+        <p class="title">6. Xóa người dùng</p>
+        <div class="line"><span class="m m-delete">DELETE</span><span class="path">/v1/users/{userId}</span></div>
+        <div class="perm">Quyền: <code>users:delete</code> (chỉ SUPER_ADMIN) · Soft delete: đặt <code>deletedAt</code>, ẩn khỏi mọi API, giữ lại cho nhật ký · Ghi audit: <code>user.delete</code></div>
+      </div>
+      <div class="ep-body">
+        <h4>Request</h4>
+<pre><code><span class="k">DELETE</span> /v1/users/1024 HTTP/1.1
+<span class="h">Authorization:</span> Bearer eyJhbGciOi...</code></pre>
+        <h4>Thành công</h4>
+<pre><code><span class="st">HTTP/1.1 204 No Content</span></code></pre>
+        <p style="font-size:14px">Xóa kéo theo: gỡ mọi vai trò, thu hồi mọi phiên, giải phóng email (có thể đăng ký lại). Gọi DELETE lần hai trả <code>404</code>. Trạng thái server không đổi nên vẫn đúng tính idempotent.</p>
+        <h4>Lỗi</h4>
+        <div class="table-wrap"><table>
+          <thead><tr><th>HTTP</th><th>code</th><th>Trường hợp</th></tr></thead>
+          <tbody>
+            <tr><td class="sc sc-4">400</td><td><code>VALIDATION_FAILED</code></td><td><code>userId</code> không phải số nguyên dương.</td></tr>
+            <tr><td class="sc sc-4">401</td><td><code>UNAUTHENTICATED</code> / <code>TOKEN_EXPIRED</code></td><td>Token không hợp lệ.</td></tr>
+            <tr><td class="sc sc-4">403</td><td><code>PERMISSION_DENIED</code></td><td>Thiếu <code>users:delete</code>.</td></tr>
+            <tr><td class="sc sc-4">403</td><td><code>SELF_ACTION_FORBIDDEN</code></td><td>Tự xóa tài khoản của mình (BR-03).</td></tr>
+            <tr><td class="sc sc-4">404</td><td><code>USER_NOT_FOUND</code></td><td>Không có user hoặc đã bị xóa.</td></tr>
+            <tr><td class="sc sc-4">409</td><td><code>LAST_SUPER_ADMIN</code></td><td>User là SUPER_ADMIN đang hoạt động cuối cùng (BR-04).</td></tr>
+            <tr><td class="sc sc-4">429</td><td><code>RATE_LIMITED</code></td><td>Vượt hạn mức.</td></tr>
+            <tr><td class="sc sc-5">500</td><td><code>INTERNAL_ERROR</code></td><td>Lỗi server.</td></tr>
+          </tbody>
+        </table></div>
+<pre><code><span class="st">HTTP/1.1 404 Not Found</span>
+{ <span class="s">"error"</span>: { <span class="s">"code"</span>: <span class="s">"USER_NOT_FOUND"</span>, <span class="s">"message"</span>: <span class="s">"Không tìm thấy người dùng."</span>, <span class="s">"requestId"</span>: <span class="s">"req_f61"</span> } }</code></pre>
+      </div>
+    </div>
+
+    <!-- EP7 -->
+    <div class="ep" id="ep7">
+      <div class="ep-head">
+        <p class="title">7. Gán vai trò cho người dùng</p>
+        <div class="line"><span class="m m-put">PUT</span><span class="path">/v1/users/{userId}/roles/{roleId}</span></div>
+        <div class="perm">Quyền: <code>users:assign-roles</code> + BR-02 · Idempotent · Ghi audit: <code>user.role.assign</code></div>
+      </div>
+      <div class="ep-body">
+        <p style="font-size:14px"><strong>Vì sao dùng PUT thay vì POST?</strong> Phép gán được định danh duy nhất bởi cặp (userId, roleId), nên client biết trước URI. PUT là idempotent: retry do lỗi mạng hay double-click không tạo bản ghi trùng (khắc phục lỗi #30 của nhóm 07).</p>
+        <h4>Request</h4>
+<pre><code><span class="k">PUT</span> /v1/users/1024/roles/3 HTTP/1.1
+<span class="h">Authorization:</span> Bearer eyJhbGciOi...
+<span class="c">(không có body)</span></code></pre>
+        <h4>Thành công</h4>
+<pre><code><span class="st">HTTP/1.1 201 Created</span>                          <span class="c">← lần đầu gán</span>
+<span class="h">Location:</span> /v1/users/1024/roles/3
+
+{ <span class="s">"data"</span>: { <span class="s">"userId"</span>: 1024, <span class="s">"role"</span>: { <span class="s">"id"</span>: 3, <span class="s">"code"</span>: <span class="s">"AUDITOR"</span>, <span class="s">"name"</span>: <span class="s">"Kiểm toán viên"</span> },
+            <span class="s">"assignedBy"</span>: 5, <span class="s">"assignedAt"</span>: <span class="s">"2026-11-30T08:30:00Z"</span> } }
+
+<span class="st">HTTP/1.1 200 OK</span>                               <span class="c">← đã có từ trước, không thay đổi gì</span>
+{ <span class="s">"data"</span>: { <span class="s">"userId"</span>: 1024, <span class="s">"role"</span>: { ... }, <span class="s">"assignedBy"</span>: 5, <span class="s">"assignedAt"</span>: <span class="s">"2026-11-30T08:30:00Z"</span> } }</code></pre>
+        <p style="font-size:14px">Ngay sau khi gán, server tăng <code>permVersion</code> của user và xóa cache quyền, nên request kế tiếp của user đã có quyền mới (BR-07).</p>
+        <h4>Lỗi</h4>
+        <div class="table-wrap"><table>
+          <thead><tr><th>HTTP</th><th>code</th><th>Trường hợp</th></tr></thead>
+          <tbody>
+            <tr><td class="sc sc-4">400</td><td><code>VALIDATION_FAILED</code></td><td><code>userId</code>/<code>roleId</code> không phải số nguyên dương.</td></tr>
+            <tr><td class="sc sc-4">401</td><td><code>UNAUTHENTICATED</code> / <code>TOKEN_EXPIRED</code></td><td>Token không hợp lệ.</td></tr>
+            <tr><td class="sc sc-4">403</td><td><code>PERMISSION_DENIED</code></td><td>Thiếu <code>users:assign-roles</code>.</td></tr>
+            <tr><td class="sc sc-4">403</td><td><code>PRIVILEGE_ESCALATION</code></td><td>Vai trò chứa quyền mà người gán không có, vd. USER_MANAGER gán SUPER_ADMIN (BR-02). Áp dụng cả khi tự gán cho mình.</td></tr>
+            <tr><td class="sc sc-4">404</td><td><code>USER_NOT_FOUND</code></td><td>User không tồn tại / đã xóa.</td></tr>
+            <tr><td class="sc sc-4">404</td><td><code>ROLE_NOT_FOUND</code></td><td>Vai trò không tồn tại.</td></tr>
+            <tr><td class="sc sc-4">429</td><td><code>RATE_LIMITED</code></td><td>Vượt hạn mức.</td></tr>
+            <tr><td class="sc sc-5">500</td><td><code>INTERNAL_ERROR</code></td><td>Lỗi server.</td></tr>
+          </tbody>
+        </table></div>
+<pre><code><span class="st">HTTP/1.1 403 Forbidden</span>
+{ <span class="s">"error"</span>: { <span class="s">"code"</span>: <span class="s">"PRIVILEGE_ESCALATION"</span>,
+    <span class="s">"message"</span>: <span class="s">"Bạn không thể gán vai trò có quyền mà bạn không sở hữu."</span>,
+    <span class="s">"details"</span>: [{ <span class="s">"roleId"</span>: 1, <span class="s">"missingPermissions"</span>: [<span class="s">"users:delete"</span>, <span class="s">"roles:create"</span>, <span class="s">"roles:update"</span>, <span class="s">"roles:delete"</span>, <span class="s">"roles:assign-permissions"</span>, <span class="s">"audit-logs:read"</span>] }],
+    <span class="s">"requestId"</span>: <span class="s">"req_g71"</span> } }
+
+<span class="st">HTTP/1.1 404 Not Found</span>
+{ <span class="s">"error"</span>: { <span class="s">"code"</span>: <span class="s">"ROLE_NOT_FOUND"</span>, <span class="s">"message"</span>: <span class="s">"Không tìm thấy vai trò."</span>, <span class="s">"requestId"</span>: <span class="s">"req_g72"</span> } }</code></pre>
+      </div>
+    </div>
+
+    <!-- EP8 -->
+    <div class="ep" id="ep8">
+      <div class="ep-head">
+        <p class="title">8. Cập nhật tập quyền của vai trò</p>
+        <div class="line"><span class="m m-put">PUT</span><span class="path">/v1/roles/{roleId}/permissions</span></div>
+        <div class="perm">Quyền: <code>roles:assign-permissions</code> + BR-02 · Thay thế toàn bộ tập quyền · Khuyến nghị gửi <code>If-Match</code> · Ghi audit: <code>role.permissions.update</code> (kèm danh sách quyền thêm/bớt)</div>
+      </div>
+      <div class="ep-body">
+        <p style="font-size:14px"><strong>Vì sao PUT cả tập?</strong> Giao diện quản trị hiển thị một danh sách checkbox và gửi đi trạng thái cuối cùng. PUT idempotent, và server tự tính phần thêm/bớt để ghi nhật ký.</p>
+        <h4>Request</h4>
+<pre><code><span class="k">PUT</span> /v1/roles/7/permissions HTTP/1.1
+<span class="h">Authorization:</span> Bearer eyJhbGciOi...
+<span class="h">Content-Type:</span> application/json; charset=utf-8
+<span class="h">If-Match:</span> "role7-v3"
+
+{ <span class="s">"permissions"</span>: [<span class="s">"users:read"</span>, <span class="s">"users:update"</span>, <span class="s">"users:lock"</span>] }</code></pre>
+        <h4>Thành công</h4>
+<pre><code><span class="st">HTTP/1.1 200 OK</span>
+<span class="h">ETag:</span> "role7-v4"
+
+{
+  <span class="s">"data"</span>: {
+    <span class="s">"roleId"</span>: 7, <span class="s">"code"</span>: <span class="s">"HELPDESK"</span>,
+    <span class="s">"permissions"</span>: [<span class="s">"users:lock"</span>, <span class="s">"users:read"</span>, <span class="s">"users:update"</span>],
+    <span class="s">"changes"</span>: { <span class="s">"added"</span>: [<span class="s">"users:lock"</span>], <span class="s">"removed"</span>: [<span class="s">"users:create"</span>] },
+    <span class="s">"affectedUsers"</span>: 12,
+    <span class="s">"updatedAt"</span>: <span class="s">"2026-11-30T08:40:00Z"</span>
+  }
+}</code></pre>
+        <p style="font-size:14px">Quyền bị bớt có hiệu lực ngay với cả 12 user đang mang vai trò (BR-07): server tăng <code>version</code> của vai trò và xóa cache quyền của các user liên quan.</p>
+        <h4>Lỗi</h4>
+        <div class="table-wrap"><table>
+          <thead><tr><th>HTTP</th><th>code</th><th>Trường hợp</th></tr></thead>
+          <tbody>
+            <tr><td class="sc sc-4">400</td><td><code>VALIDATION_FAILED</code></td><td>Thiếu <code>permissions</code> hoặc không phải mảng; phần tử không phải chuỗi; mã quyền không có trong danh mục; phần tử trùng lặp.</td></tr>
+            <tr><td class="sc sc-4">400</td><td><code>MALFORMED_JSON</code></td><td>Body không parse được.</td></tr>
+            <tr><td class="sc sc-4">401</td><td><code>UNAUTHENTICATED</code> / <code>TOKEN_EXPIRED</code></td><td>Token không hợp lệ.</td></tr>
+            <tr><td class="sc sc-4">403</td><td><code>PERMISSION_DENIED</code></td><td>Thiếu <code>roles:assign-permissions</code>.</td></tr>
+            <tr><td class="sc sc-4">403</td><td><code>PRIVILEGE_ESCALATION</code></td><td>Cấp cho vai trò quyền mà người sửa không có (BR-02).</td></tr>
+            <tr><td class="sc sc-4">404</td><td><code>ROLE_NOT_FOUND</code></td><td>Vai trò không tồn tại.</td></tr>
+            <tr><td class="sc sc-4">409</td><td><code>SYSTEM_ROLE_IMMUTABLE</code></td><td>Vai trò mặc định (SUPER_ADMIN, USER_MANAGER, AUDITOR, MEMBER) (BR-05).</td></tr>
+            <tr><td class="sc sc-4">412</td><td><code>PRECONDITION_FAILED</code></td><td><code>If-Match</code> khác ETag hiện tại: người khác vừa sửa, cần tải lại.</td></tr>
+            <tr><td class="sc sc-4">415</td><td><code>UNSUPPORTED_MEDIA_TYPE</code></td><td>Không phải JSON.</td></tr>
+            <tr><td class="sc sc-4">429</td><td><code>RATE_LIMITED</code></td><td>Vượt hạn mức.</td></tr>
+            <tr><td class="sc sc-5">500</td><td><code>INTERNAL_ERROR</code></td><td>Lỗi server.</td></tr>
+          </tbody>
+        </table></div>
+<pre><code><span class="st">HTTP/1.1 400 Bad Request</span>
+{ <span class="s">"error"</span>: { <span class="s">"code"</span>: <span class="s">"VALIDATION_FAILED"</span>, <span class="s">"message"</span>: <span class="s">"Danh sách quyền không hợp lệ."</span>,
+    <span class="s">"details"</span>: [{ <span class="s">"field"</span>: <span class="s">"permissions[2]"</span>, <span class="s">"issue"</span>: <span class="s">"UNKNOWN_PERMISSION"</span>, <span class="s">"message"</span>: <span class="s">"Không có quyền 'UserDelete'."</span> }],
+    <span class="s">"requestId"</span>: <span class="s">"req_h81"</span> } }
+
+<span class="st">HTTP/1.1 409 Conflict</span>
+{ <span class="s">"error"</span>: { <span class="s">"code"</span>: <span class="s">"SYSTEM_ROLE_IMMUTABLE"</span>, <span class="s">"message"</span>: <span class="s">"Không thể thay đổi tập quyền của vai trò mặc định."</span>, <span class="s">"requestId"</span>: <span class="s">"req_h82"</span> } }
+
+<span class="st">HTTP/1.1 412 Precondition Failed</span>
+{ <span class="s">"error"</span>: { <span class="s">"code"</span>: <span class="s">"PRECONDITION_FAILED"</span>, <span class="s">"message"</span>: <span class="s">"Vai trò đã được người khác cập nhật. Vui lòng tải lại."</span>, <span class="s">"requestId"</span>: <span class="s">"req_h83"</span> } }</code></pre>
+      </div>
+    </div>
+
+    <!-- EP9 -->
+    <div class="ep" id="ep9">
+      <div class="ep-head">
+        <p class="title">9. Xóa vai trò</p>
+        <div class="line"><span class="m m-delete">DELETE</span><span class="path">/v1/roles/{roleId}</span></div>
+        <div class="perm">Quyền: <code>roles:delete</code> · Ghi audit: <code>role.delete</code></div>
+      </div>
+      <div class="ep-body">
+        <h4>Request</h4>
+<pre><code><span class="k">DELETE</span> /v1/roles/7 HTTP/1.1
+<span class="h">Authorization:</span> Bearer eyJhbGciOi...</code></pre>
+        <h4>Thành công</h4>
+<pre><code><span class="st">HTTP/1.1 204 No Content</span></code></pre>
+        <p style="font-size:14px">Chỉ xóa được khi vai trò không phải mặc định và không còn ai mang nó. Server không tự gỡ vai trò khỏi user, vì như vậy sẽ âm thầm thu hồi quyền hàng loạt. Admin phải gỡ từng người trước (dùng danh sách ở <code>GET /v1/roles/7/users</code>).</p>
+        <h4>Lỗi</h4>
+        <div class="table-wrap"><table>
+          <thead><tr><th>HTTP</th><th>code</th><th>Trường hợp</th></tr></thead>
+          <tbody>
+            <tr><td class="sc sc-4">400</td><td><code>VALIDATION_FAILED</code></td><td><code>roleId</code> không phải số nguyên dương.</td></tr>
+            <tr><td class="sc sc-4">401</td><td><code>UNAUTHENTICATED</code> / <code>TOKEN_EXPIRED</code></td><td>Token không hợp lệ.</td></tr>
+            <tr><td class="sc sc-4">403</td><td><code>PERMISSION_DENIED</code></td><td>Thiếu <code>roles:delete</code>.</td></tr>
+            <tr><td class="sc sc-4">404</td><td><code>ROLE_NOT_FOUND</code></td><td>Vai trò không tồn tại (hoặc đã xóa).</td></tr>
+            <tr><td class="sc sc-4">409</td><td><code>SYSTEM_ROLE_IMMUTABLE</code></td><td>Vai trò mặc định của hệ thống (BR-05).</td></tr>
+            <tr><td class="sc sc-4">409</td><td><code>ROLE_IN_USE</code></td><td>Vai trò còn được gán cho ít nhất một user (BR-06).</td></tr>
+            <tr><td class="sc sc-4">429</td><td><code>RATE_LIMITED</code></td><td>Vượt hạn mức.</td></tr>
+            <tr><td class="sc sc-5">500</td><td><code>INTERNAL_ERROR</code></td><td>Lỗi server.</td></tr>
+          </tbody>
+        </table></div>
+<pre><code><span class="st">HTTP/1.1 409 Conflict</span>
+{ <span class="s">"error"</span>: { <span class="s">"code"</span>: <span class="s">"ROLE_IN_USE"</span>,
+    <span class="s">"message"</span>: <span class="s">"Không thể xóa vai trò đang được gán cho 12 người dùng."</span>,
+    <span class="s">"details"</span>: [{ <span class="s">"assignedUserCount"</span>: 12, <span class="s">"members"</span>: <span class="s">"/v1/roles/7/users"</span> }],
+    <span class="s">"requestId"</span>: <span class="s">"req_i91"</span> } }
+
+<span class="st">HTTP/1.1 409 Conflict</span>
+{ <span class="s">"error"</span>: { <span class="s">"code"</span>: <span class="s">"SYSTEM_ROLE_IMMUTABLE"</span>, <span class="s">"message"</span>: <span class="s">"Không thể xóa vai trò mặc định của hệ thống."</span>, <span class="s">"requestId"</span>: <span class="s">"req_i92"</span> } }</code></pre>
+      </div>
+    </div>
+
+    <!-- EP10 -->
+    <div class="ep" id="ep10">
+      <div class="ep-head">
+        <p class="title">10. Xem nhật ký kiểm toán</p>
+        <div class="line"><span class="m m-get">GET</span><span class="path">/v1/audit-logs</span></div>
+        <div class="perm">Quyền: <code>audit-logs:read</code> (SUPER_ADMIN, AUDITOR) · Phân trang cursor</div>
+      </div>
+      <div class="ep-body">
+        <h4>Tham số query</h4>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Tham số</th><th>Mô tả</th></tr></thead>
+          <tbody>
+            <tr><td><code>actorId</code></td><td>Người thực hiện</td></tr>
+            <tr><td><code>action</code></td><td>Loại hành động, lặp được: <code>user.create</code>, <code>user.delete</code>, <code>user.role.assign</code>, <code>role.permissions.update</code>, <code>auth.login.failure</code>…</td></tr>
+            <tr><td><code>targetType</code>, <code>targetId</code></td><td>Đối tượng bị tác động (<code>user</code>, <code>role</code>)</td></tr>
+            <tr><td><code>result</code></td><td><code>success</code> | <code>failure</code></td></tr>
+            <tr><td><code>from</code>, <code>to</code></td><td>Khoảng thời gian ISO 8601; tối đa 92 ngày mỗi truy vấn</td></tr>
+            <tr><td><code>limit</code>, <code>cursor</code></td><td>Mặc định 50, tối đa 200; <code>cursor</code> lấy từ <code>meta.nextCursor</code> của trang trước</td></tr>
+          </tbody>
+        </table></div>
+        <h4>Request</h4>
+<pre><code><span class="k">GET</span> /v1/audit-logs?actorId=5&amp;action=user.lock&amp;action=user.delete&amp;from=2026-11-01T00:00:00Z&amp;to=2026-11-30T23:59:59Z&amp;limit=50 HTTP/1.1
+<span class="h">Authorization:</span> Bearer eyJhbGciOi...</code></pre>
+        <h4>Thành công</h4>
+<pre><code><span class="st">HTTP/1.1 200 OK</span>
+<span class="h">Cache-Control:</span> private, no-store
+
+{
+  <span class="s">"data"</span>: [
+    { <span class="s">"id"</span>: <span class="s">"log_01JDZB7X0M"</span>, <span class="s">"occurredAt"</span>: <span class="s">"2026-11-30T08:20:00Z"</span>,
+      <span class="s">"actor"</span>: { <span class="s">"id"</span>: 5, <span class="s">"email"</span>: <span class="s">"an.nguyen@example.edu.vn"</span> },
+      <span class="s">"action"</span>: <span class="s">"user.lock"</span>, <span class="s">"target"</span>: { <span class="s">"type"</span>: <span class="s">"user"</span>, <span class="s">"id"</span>: 1024 },
+      <span class="s">"result"</span>: <span class="s">"success"</span>, <span class="s">"changes"</span>: { <span class="s">"status"</span>: { <span class="s">"from"</span>: <span class="s">"active"</span>, <span class="s">"to"</span>: <span class="s">"locked"</span> } },
+      <span class="s">"ip"</span>: <span class="s">"10.12.3.45"</span>, <span class="s">"userAgent"</span>: <span class="s">"Mozilla/5.0 ..."</span>, <span class="s">"requestId"</span>: <span class="s">"req_e50"</span> }
+    <span class="c">// ...</span>
+  ],
+  <span class="s">"meta"</span>: { <span class="s">"limit"</span>: 50, <span class="s">"hasMore"</span>: true, <span class="s">"nextCursor"</span>: <span class="s">"eyJ0IjoiMjAyNi0xMS0yOFQxMDowMDowMFoiLCJpZCI6ImxvZ18wMUoifQ"</span> },
+  <span class="s">"links"</span>: { <span class="s">"next"</span>: <span class="s">"/v1/audit-logs?actorId=5&amp;...&amp;limit=50&amp;cursor=eyJ0Ijoi..."</span> }
+}</code></pre>
+        <h4>Lỗi</h4>
+        <div class="table-wrap"><table>
+          <thead><tr><th>HTTP</th><th>code</th><th>Trường hợp</th></tr></thead>
+          <tbody>
+            <tr><td class="sc sc-4">400</td><td><code>VALIDATION_FAILED</code></td><td><code>limit</code> ngoài 1–200; <code>from</code> &gt; <code>to</code>; khoảng thời gian &gt; 92 ngày; ngày sai định dạng; <code>action</code>/<code>result</code> không thuộc danh mục; <code>cursor</code> hỏng hoặc bị sửa.</td></tr>
+            <tr><td class="sc sc-4">401</td><td><code>UNAUTHENTICATED</code> / <code>TOKEN_EXPIRED</code></td><td>Token không hợp lệ.</td></tr>
+            <tr><td class="sc sc-4">403</td><td><code>PERMISSION_DENIED</code></td><td>Thiếu <code>audit-logs:read</code> (vd. USER_MANAGER, MEMBER).</td></tr>
+            <tr><td class="sc sc-4">429</td><td><code>RATE_LIMITED</code></td><td>Vượt hạn mức (60 request/phút cho endpoint này).</td></tr>
+            <tr><td class="sc sc-5">500</td><td><code>INTERNAL_ERROR</code></td><td>Lỗi server.</td></tr>
+          </tbody>
+        </table></div>
+<pre><code><span class="st">HTTP/1.1 400 Bad Request</span>
+{ <span class="s">"error"</span>: { <span class="s">"code"</span>: <span class="s">"VALIDATION_FAILED"</span>, <span class="s">"message"</span>: <span class="s">"Tham số truy vấn không hợp lệ."</span>,
+    <span class="s">"details"</span>: [{ <span class="s">"field"</span>: <span class="s">"to"</span>, <span class="s">"issue"</span>: <span class="s">"RANGE_TOO_LARGE"</span>, <span class="s">"message"</span>: <span class="s">"Khoảng thời gian tối đa 92 ngày."</span> }],
+    <span class="s">"requestId"</span>: <span class="s">"req_j01"</span> } }</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2.6 -->
+  <section id="d6">
+    <h2><span class="num">2.6</span>Chính sách CORS, giới hạn tần suất, cache</h2>
+
+    <h3>a) CORS</h3>
+    <p>Frontend chạy ở <code>https://admin.example.edu.vn</code>, API ở <code>https://api.iam.example.edu.vn</code>: hai origin khác nhau. Request có header <code>Authorization</code>, <code>Content-Type: application/json</code>, hoặc method PUT/PATCH/DELETE không phải "simple request", nên trình duyệt gửi preflight <code>OPTIONS</code> trước.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Header</th><th>Giá trị</th><th>Lý do</th></tr></thead>
+      <tbody>
+        <tr><td><code>Access-Control-Allow-Origin</code></td><td><code>https://admin.example.edu.vn</code></td><td>So khớp chính xác với whitelist. Không dùng <code>*</code>, không phản chiếu Origin bất kỳ.</td></tr>
+        <tr><td><code>Vary</code></td><td><code>Origin</code></td><td>Cache/CDN không trả nhầm response của origin này cho origin khác.</td></tr>
+        <tr><td><code>Access-Control-Allow-Methods</code></td><td><code>GET, POST, PUT, PATCH, DELETE</code></td><td>Đủ cho mọi endpoint, không phải đổi method như nhóm 07.</td></tr>
+        <tr><td><code>Access-Control-Allow-Headers</code></td><td><code>Authorization, Content-Type, If-Match, If-None-Match, X-Request-Id</code></td><td>Chỉ các header client thực sự gửi.</td></tr>
+        <tr><td><code>Access-Control-Expose-Headers</code></td><td><code>Location, ETag, Retry-After, RateLimit-Limit, RateLimit-Remaining, RateLimit-Reset, X-Request-Id</code></td><td>Nếu không khai báo, JS không đọc được các header này.</td></tr>
+        <tr><td><code>Access-Control-Allow-Credentials</code></td><td><code>true</code> <em>chỉ</em> cho <code>/v1/auth/*</code></td><td>Cần để gửi/nhận cookie refresh token. Các API khác dùng Bearer nên không cần credentials.</td></tr>
+        <tr><td><code>Access-Control-Max-Age</code></td><td><code>600</code></td><td>Trình duyệt cache kết quả preflight 10 phút, giảm số request OPTIONS.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="two">
+<pre><code><span class="c">// Preflight do trình duyệt tự gửi</span>
+<span class="k">OPTIONS</span> /v1/roles/7/permissions HTTP/1.1
+<span class="h">Host:</span> api.iam.example.edu.vn
+<span class="h">Origin:</span> https://admin.example.edu.vn
+<span class="h">Access-Control-Request-Method:</span> PUT
+<span class="h">Access-Control-Request-Headers:</span> authorization, content-type, if-match</code></pre>
+<pre><code><span class="st">HTTP/1.1 204 No Content</span>
+<span class="h">Access-Control-Allow-Origin:</span> https://admin.example.edu.vn
+<span class="h">Access-Control-Allow-Methods:</span> GET, POST, PUT, PATCH, DELETE
+<span class="h">Access-Control-Allow-Headers:</span> Authorization, Content-Type, If-Match, If-None-Match, X-Request-Id
+<span class="h">Access-Control-Max-Age:</span> 600
+<span class="h">Vary:</span> Origin</code></pre>
+    </div>
+    <div class="two">
+<pre><code><span class="c">// Preflight từ origin lạ</span>
+<span class="k">OPTIONS</span> /v1/users HTTP/1.1
+<span class="h">Origin:</span> https://evil.example.com
+<span class="h">Access-Control-Request-Method:</span> DELETE</code></pre>
+<pre><code><span class="st">HTTP/1.1 204 No Content</span>
+<span class="h">Vary:</span> Origin
+<span class="c">(không có Access-Control-Allow-*)
+→ trình duyệt chặn request thật</span></code></pre>
+    </div>
+    <div class="note info">CORS chỉ là cơ chế của trình duyệt, <strong>không thay thế</strong> xác thực và phân quyền. curl/Postman bỏ qua CORS, vì vậy mọi endpoint vẫn phải kiểm tra token và quyền.</div>
+
+    <h3>b) Giới hạn tần suất (rate limiting)</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Phạm vi</th><th>Hạn mức</th><th>Khóa đếm</th><th>Khi vượt</th></tr></thead>
+      <tbody>
+        <tr><td>Đăng nhập thất bại (BR-09)</td><td>5 lần / 15 phút (cửa sổ trượt)</td><td>email (đã chuẩn hóa)</td><td><code>429 LOGIN_TEMPORARILY_BLOCKED</code>, <code>Retry-After</code> = thời gian còn lại; ghi audit</td></tr>
+        <tr><td><code>POST /auth/login</code>, <code>/auth/refresh</code></td><td>10 request / phút</td><td>IP</td><td><code>429 RATE_LIMITED</code></td></tr>
+        <tr><td>API thường</td><td>300 request / phút</td><td>user id (từ token)</td><td><code>429 RATE_LIMITED</code></td></tr>
+        <tr><td><code>GET /audit-logs</code></td><td>60 request / phút</td><td>user id</td><td><code>429 RATE_LIMITED</code></td></tr>
+      </tbody>
+    </table></div>
+    <p>Mọi response đều kèm <code>RateLimit-Limit</code>, <code>RateLimit-Remaining</code>, <code>RateLimit-Reset</code> để client tự điều tiết. <strong>Hướng dẫn client thử lại:</strong></p>
+    <ul>
+      <li><code>429</code> / <code>503</code>: chờ đúng <code>Retry-After</code> giây rồi mới gửi lại. Không retry liên tục.</li>
+      <li>Lỗi mạng / <code>502</code> / <code>504</code>: retry với exponential backoff + jitter (1s, 2s, 4s…, tối đa 3 lần), <strong>chỉ cho method idempotent</strong> (GET, PUT, DELETE). Không tự retry POST.</li>
+      <li><code>401 TOKEN_EXPIRED</code>: gọi <code>/auth/refresh</code> một lần rồi gửi lại request gốc; nếu refresh cũng 401 thì chuyển tới trang đăng nhập.</li>
+      <li><code>4xx</code> còn lại: không retry, hiển thị lỗi theo <code>error.code</code>.</li>
+    </ul>
+
+    <h3>c) Cache</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Endpoint</th><th>Cache-Control</th><th>Ghi chú</th></tr></thead>
+      <tbody>
+        <tr><td><code>/auth/*</code></td><td><code>no-store</code></td><td>Chứa token, tuyệt đối không lưu.</td></tr>
+        <tr><td><code>GET /permissions</code></td><td><code>private, max-age=3600</code> + <code>ETag</code></td><td>Danh mục cố định, chỉ đổi khi triển khai bản mới.</td></tr>
+        <tr><td><code>GET /users</code>, <code>/users/{id}</code>, <code>/roles</code>, <code>/roles/{id}/…</code>, <code>/me</code></td><td><code>private, no-cache</code> + <code>ETag</code></td><td>Dữ liệu cá nhân nên <code>private</code> (proxy/CDN không lưu). <code>no-cache</code> buộc kiểm tra lại mỗi lần; nếu không đổi thì trả <code>304</code>, tiết kiệm băng thông.</td></tr>
+        <tr><td><code>GET /audit-logs</code></td><td><code>private, no-store</code></td><td>Dữ liệu nhạy cảm, luôn có dòng mới.</td></tr>
+        <tr><td>POST / PUT / PATCH / DELETE</td><td><code>no-store</code></td><td>Không cache. ETag mới trả về dùng cho <code>If-Match</code> lần sau.</td></tr>
+      </tbody>
+    </table></div>
+    <p>Phía server có cache quyền hiệu lực (Redis) với khóa <code>perm:{userId}:{permVersion}</code>. Gán/gỡ vai trò hay sửa tập quyền thì tăng version, cache cũ tự hết hiệu lực. Nhờ vậy vừa nhanh vừa đảm bảo BR-07.</p>
+  </section>
+
+  <!-- 2.7 -->
+  <section id="d7">
+    <h2><span class="num">2.7</span>Ánh xạ quy tắc nghiệp vụ vào API</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Quy tắc</th><th>Cách API thực thi</th><th>Mã lỗi</th></tr></thead>
+      <tbody>
+        <tr><td><strong>BR-01</strong> Email, mã vai trò duy nhất</td><td>UNIQUE index (email chuẩn hóa chữ thường; role code). Kiểm tra trước khi ghi và bắt lỗi trùng của DB khi có race condition.</td><td><span class="sc sc-4">409</span> <code>EMAIL_ALREADY_EXISTS</code>, <code>ROLE_CODE_ALREADY_EXISTS</code></td></tr>
+        <tr><td><strong>BR-02</strong> Không cấp quyền mình không có</td><td>Gán vai trò, tạo user kèm vai trò, sửa tập quyền, tạo vai trò: kiểm tra <code>quyền cần cấp ⊆ quyền hiệu lực của người thao tác</code>.</td><td><span class="sc sc-4">403</span> <code>PRIVILEGE_ESCALATION</code></td></tr>
+        <tr><td><strong>BR-03</strong> Không tự xóa/khóa/gỡ vai trò</td><td>So sánh <code>userId</code> trên path với <code>sub</code> trong token cho DELETE user, PUT status, DELETE role của user.</td><td><span class="sc sc-4">403</span> <code>SELF_ACTION_FORBIDDEN</code></td></tr>
+        <tr><td><strong>BR-04</strong> Luôn còn ≥ 1 SUPER_ADMIN hoạt động</td><td>Trong transaction (khóa hàng): đếm SUPER_ADMIN đang hoạt động trước khi khóa, xóa hoặc gỡ vai trò.</td><td><span class="sc sc-4">409</span> <code>LAST_SUPER_ADMIN</code></td></tr>
+        <tr><td><strong>BR-05</strong> Vai trò mặc định bất biến</td><td>Cờ <code>isSystem</code>; chặn DELETE và PUT permissions.</td><td><span class="sc sc-4">409</span> <code>SYSTEM_ROLE_IMMUTABLE</code></td></tr>
+        <tr><td><strong>BR-06</strong> Không xóa vai trò đang gán</td><td>Đếm <code>user_roles</code>; khóa ngoại <code>ON DELETE RESTRICT</code> làm lớp bảo vệ thứ hai.</td><td><span class="sc sc-4">409</span> <code>ROLE_IN_USE</code></td></tr>
+        <tr><td><strong>BR-07</strong> Thu hồi có hiệu lực ngay</td><td>Access token không chứa quyền và sống 15 phút. Mỗi request tra quyền + trạng thái (cache có version). Khóa/xóa user thì thu hồi refresh token.</td><td><span class="sc sc-4">403</span> <code>PERMISSION_DENIED</code> / <code>ACCOUNT_LOCKED</code> ở request kế tiếp</td></tr>
+        <tr><td><strong>BR-08</strong> Ghi nhật ký</td><td>Mọi POST/PUT/PATCH/DELETE thành công và mọi lần đăng nhập thất bại được ghi vào <code>audit_logs</code> trong cùng transaction với thao tác. Log append-only.</td><td>—</td></tr>
+        <tr><td><strong>BR-09</strong> Khóa không đăng nhập được; 5 lần sai / 15 phút</td><td>Login/refresh kiểm tra <code>status</code>. Bộ đếm cửa sổ trượt theo email.</td><td><span class="sc sc-4">403</span> <code>ACCOUNT_LOCKED</code>, <span class="sc sc-4">429</span> <code>LOGIN_TEMPORARILY_BLOCKED</code></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <footer>
+    © 2026 Phan Hoàng Vũ · MSSV 20235462 · Lập trình Web · <a href="../" target="_top">Về trang chủ</a>
+  </footer>
+</div>
+</body>
+</html>

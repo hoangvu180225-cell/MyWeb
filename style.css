@@ -654,6 +654,43 @@ body.dark-theme .card-visual-box.visual-emerald {
     color: var(--accent-green);
 }
 
+/* Extra card color variants: React (blue) & Web API (rose) */
+.pill-badge.pill-blue {
+    background: rgba(14, 165, 233, 0.12);
+    color: #0284C7;
+}
+
+.pill-badge.pill-rose {
+    background: rgba(225, 29, 72, 0.1);
+    color: #E11D48;
+}
+
+.card-visual-box.visual-blue {
+    background: linear-gradient(135deg, #E0F2FE 0%, #F0F9FF 100%);
+    border-color: rgba(14, 165, 233, 0.2);
+}
+
+body.dark-theme .card-visual-box.visual-blue {
+    background: linear-gradient(135deg, rgba(14, 165, 233, 0.15) 0%, rgba(56, 189, 248, 0.12) 100%);
+}
+
+.card-visual-box.visual-rose {
+    background: linear-gradient(135deg, #FFE4E6 0%, #FFF1F2 100%);
+    border-color: rgba(225, 29, 72, 0.18);
+}
+
+body.dark-theme .card-visual-box.visual-rose {
+    background: linear-gradient(135deg, rgba(225, 29, 72, 0.15) 0%, rgba(249, 115, 22, 0.12) 100%);
+}
+
+.visual-blue .visual-tag {
+    color: #0284C7;
+}
+
+.visual-rose .visual-tag {
+    color: #E11D48;
+}
+
 .visual-inner h4 {
     font-size: 1.25rem;
     color: var(--text-heading);

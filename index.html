@@ -73,7 +73,7 @@
                 </h1>
 
                 <p class="hero-desc">
-                    Trang tổng hợp bài tập thực hành & sửa lỗi CSS (Box Model, Flexbox, Grid, Positioning). Nhấp vào từng bài để xem trực tiếp hoặc mở trang riêng biệt.
+                    Trang tổng hợp bài tập thực hành: sửa lỗi & xây dựng CSS, ứng dụng React CRUD và thiết kế Web API RBAC. Nhấp vào từng bài để xem trực tiếp hoặc mở trang riêng biệt.
                 </p>
 
                 <div class="hero-cta-group">
@@ -96,7 +96,7 @@
                     <div class="card-glow-bg"></div>
                     <div class="student-badge-top">
                         <span class="dot-status"></span>
-                        <span>Đã hoàn thành 3 bài nộp</span>
+                        <span>Đã hoàn thành 5 bài nộp</span>
                     </div>
                     
                     <div class="student-avatar-large">
@@ -253,6 +253,90 @@
                         </button>
                     </div>
                 </div>
+
+                <!-- Assignment: React CRUD -->
+                <div class="assignment-card">
+                    <div class="card-badge-header">
+                        <span class="pill-badge pill-blue">React &bull; Component & State</span>
+                        <span class="status-pill done">Đã hoàn thành</span>
+                    </div>
+
+                    <div class="card-visual-box visual-blue">
+                        <div class="visual-inner">
+                            <div class="visual-tag">React 18 &bull; Fetch API</div>
+                            <h4>Quản Lý Người Dùng</h4>
+                            <p>Demo CRUD + Báo cáo Component Tree & State Lifting</p>
+                        </div>
+                    </div>
+
+                    <div class="card-body">
+                        <h3 class="card-title">Bài Tập React CRUD</h3>
+                        <p class="card-text">
+                            Ứng dụng React hiển thị, tìm kiếm, thêm, sửa, xóa người dùng lấy từ JSONPlaceholder. Kèm báo cáo: sơ đồ component, luồng dữ liệu (state lifting), mô tả props và các lỗi đã khắc phục.
+                        </p>
+                    </div>
+
+                    <div class="card-footer-actions">
+                        <a href="./react-crud.html" target="_blank" class="btn-card-open">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                                <polyline points="15 3 21 3 21 9"></polyline>
+                                <line x1="10" y1="14" x2="21" y2="3"></line>
+                            </svg>
+                            <span>Mở demo React</span>
+                        </a>
+                        <button class="btn-card-preview" onclick="openPreviewModal('./bao-cao-react-crud.html', 'Báo Cáo React CRUD')">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                <polyline points="14 2 14 8 20 8"></polyline>
+                                <line x1="8" y1="13" x2="16" y2="13"></line>
+                                <line x1="8" y1="17" x2="16" y2="17"></line>
+                            </svg>
+                            <span>Xem báo cáo</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Assignment: Web API RBAC -->
+                <div class="assignment-card">
+                    <div class="card-badge-header">
+                        <span class="pill-badge pill-rose">Web API &bull; REST & RBAC</span>
+                        <span class="status-pill done">Đã hoàn thành</span>
+                    </div>
+
+                    <div class="card-visual-box visual-rose">
+                        <div class="visual-inner">
+                            <div class="visual-tag">IAM Portal &bull; Case Study</div>
+                            <h4>Quản Lý User & Phân Quyền</h4>
+                            <p>Review 40 lỗi thiết kế + Đặc tả API hoàn chỉnh</p>
+                        </div>
+                    </div>
+
+                    <div class="card-body">
+                        <h3 class="card-title">Bài Tập Web API RBAC</h3>
+                        <p class="card-text">
+                            Review bản thiết kế API có lỗi của nhóm 07 (phân loại mức độ, cách sửa) và thiết kế đặc tả Web API: tài nguyên, quy ước, ma trận quyền, 27 endpoint, 10 endpoint chi tiết, CORS, rate limit, cache.
+                        </p>
+                    </div>
+
+                    <div class="card-footer-actions">
+                        <a href="./Bai%20tap%20Web%20API%20RBAC/index.html" target="_blank" class="btn-card-open">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                                <polyline points="15 3 21 3 21 9"></polyline>
+                                <line x1="10" y1="14" x2="21" y2="3"></line>
+                            </svg>
+                            <span>Mở trang bài làm</span>
+                        </a>
+                        <button class="btn-card-preview" onclick="openPreviewModal('./Bai tap Web API RBAC/index.html', 'Bài Tập Web API RBAC')">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <polygon points="10 8 16 12 10 16 10 8" fill="currentColor"></polygon>
+                            </svg>
+                            <span>Xem trước</span>
+                        </button>
+                    </div>
+                </div>
             </div>
         </section>
 
@@ -276,7 +360,7 @@
                         </div>
                         <div class="info-item">
                             <span class="info-label">Trạng thái bài tập:</span>
-                            <span class="info-val text-green">3/3 Bài hoàn thành</span>
+                            <span class="info-val text-green">5/5 Bài hoàn thành</span>
                         </div>
                     </div>
                 </div>
