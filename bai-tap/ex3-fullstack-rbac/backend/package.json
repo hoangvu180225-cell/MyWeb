@@ -1,0 +1,26 @@
+{
+  "name": "rbac-backend",
+  "version": "1.0.0",
+  "description": "IT4409 Ex3 - Fullstack RBAC: REST API quản lý người dùng và phân quyền",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "seed": "node seed.js",
+    "test": "node test/run-e2e.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.0",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.16.0"
+  },
+  "devDependencies": {
+    "mongodb-memory-server": "^10.1.4",
+    "newman": "^6.2.1"
+  }
+}

@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Báo cáo Ex3 Fullstack RBAC — Phan Hoàng Vũ 20235462</title>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root { --text: #1f2328; --muted: #59636e; --border: #d1d9e0; --soft: #f6f8fa; --link: #0b4f8a; --ok: #1a7f37; }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; font-family: "Be Vietnam Pro", Arial, sans-serif; color: var(--text); line-height: 1.65; font-size: 15px; }
+    a { color: var(--link); }
+    .page { max-width: 980px; margin: 0 auto; padding: 48px 20px 64px; }
+    .cover { border-bottom: 2px solid var(--text); padding-bottom: 22px; }
+    .cover .tag { font-size: 12px; font-weight: 600; letter-spacing: .8px; text-transform: uppercase; color: var(--muted); }
+    .cover h1 { margin: 8px 0; font-size: 28px; line-height: 1.3; }
+    .cover p { margin: 0; color: var(--muted); }
+    .meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); margin-top: 20px; border: 1px solid var(--border); }
+    .meta div { padding: 8px 12px; font-size: 14px; border-right: 1px solid var(--border); }
+    .meta div:last-child { border-right: none; }
+    .meta span { display: block; font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+    .toc { border: 1px solid var(--border); padding: 16px 22px; margin: 28px 0; }
+    .toc h2 { margin: 0 0 6px; font-size: 14px; text-transform: uppercase; letter-spacing: .5px; }
+    .toc ol { margin: 0; padding-left: 20px; columns: 2; }
+    .toc a { text-decoration: none; }
+    section { padding: 22px 0 14px; border-bottom: 1px solid var(--border); }
+    section > h2 { margin: 0 0 12px; font-size: 19px; }
+    section > h2 .num { color: var(--muted); margin-right: 8px; }
+    section h3 { font-size: 16px; margin: 22px 0 8px; }
+    ul, ol { padding-left: 20px; }
+    li { margin-bottom: 4px; }
+    code { font-family: "JetBrains Mono", Consolas, monospace; font-size: 12.8px; background: var(--soft); border: 1px solid #e3e8ee; padding: 0 5px; border-radius: 3px; }
+    pre { background: var(--soft); border: 1px solid var(--border); border-radius: 3px; padding: 12px 16px; overflow-x: auto; font-size: 12.8px; line-height: 1.6; margin: 8px 0 0; }
+    pre code { background: none; border: none; padding: 0; font-size: inherit; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 7px 10px; text-align: left; border: 1px solid var(--border); vertical-align: top; }
+    th { background: var(--soft); font-size: 12px; text-transform: uppercase; letter-spacing: .4px; white-space: nowrap; }
+    .table-wrap { overflow-x: auto; margin-top: 10px; }
+    .nowrap { white-space: nowrap; }
+    .matrix td, .matrix th { text-align: center; }
+    .matrix td:first-child, .matrix th:first-child { text-align: left; }
+    .m { display: inline-block; font-family: "JetBrains Mono", Consolas, monospace; font-size: 11.5px; font-weight: 700; padding: 0 6px; border: 1px solid var(--text); border-radius: 3px; min-width: 58px; text-align: center; }
+    .sc { font-family: "JetBrains Mono", Consolas, monospace; font-weight: 700; font-size: 12.5px; }
+    .pass { color: var(--ok); font-weight: 700; white-space: nowrap; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 12px; border: 1px solid var(--border); }
+    .stats div { padding: 10px 14px; border-right: 1px solid var(--border); }
+    .stats div:last-child { border-right: none; }
+    .stats strong { display: block; font-size: 22px; line-height: 1.2; }
+    .stats span { font-size: 13px; color: var(--muted); }
+    .note { border-left: 3px solid var(--text); background: var(--soft); padding: 10px 14px; margin-top: 14px; font-size: 14px; }
+    .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 12px; }
+    figure { margin: 0; border: 1px solid var(--border); padding: 8px; }
+    figure img { width: 100%; display: block; border: 1px solid #eee; }
+    figure.wide { grid-column: 1 / -1; }
+    figcaption { font-size: 13px; color: var(--muted); text-align: center; margin-top: 6px; }
+    .qa dt { font-weight: 700; margin-top: 14px; }
+    .qa dd { margin: 4px 0 0; }
+    footer { text-align: center; color: var(--muted); font-size: 13.5px; margin-top: 28px; }
+    @media (max-width: 720px) {
+      .cover h1 { font-size: 23px; }
+      .toc ol { columns: 1; }
+      .shots { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <header class="cover">
+    <div class="tag">IT4409 Lập trình Web · 2026.1 · Ex3</div>
+    <h1>Báo cáo bài tập Fullstack – Quản lý người dùng và phân quyền RBAC</h1>
+    <p>Backend REST (Node.js, Express 5, MongoDB) và Frontend React, xác thực JWT, phân quyền theo vai trò.</p>
+    <div class="meta">
+      <div><span>Sinh viên</span>Phan Hoàng Vũ</div>
+      <div><span>MSSV</span>20235462</div>
+      <div><span>Kiểm thử</span>66 request · 137 assertion đạt</div>
+      <div><span>Ngày</span>08/12/2026</div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Mã nguồn</th><td><a href="https://github.com/hoangvu180225-cell/MyWeb/tree/main/bai-tap/ex3-fullstack-rbac">github.com/hoangvu180225-cell/MyWeb/tree/main/bai-tap/ex3-fullstack-rbac</a></td></tr>
+        <tr><th>Frontend online</th><td><a href="./frontend/index.html">12345678.id.vn/bai-tap/ex3-fullstack-rbac/frontend/</a></td></tr>
+        <tr><th>Backend online</th><td><code>https://rbac-api-20235462.onrender.com/api/v1</code></td></tr>
+        <tr><th>Postman collection</th><td><a href="./postman/rbac.postman_collection.json">postman/rbac.postman_collection.json</a></td></tr>
+      </table>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <h2>Mục lục</h2>
+    <ol>
+      <li><a href="#s1">Kiến trúc và cấu trúc thư mục</a></li>
+      <li><a href="#s2">Mô hình RBAC và dữ liệu mẫu</a></li>
+      <li><a href="#s3">Backend: endpoint đã cài đặt</a></li>
+      <li><a href="#s4">Backend: quy tắc nghiệp vụ</a></li>
+      <li><a href="#s5">Frontend</a></li>
+      <li><a href="#s6">Kết quả kiểm thử</a></li>
+      <li><a href="#s7">Ảnh chụp giao diện</a></li>
+      <li><a href="#s8">Phần mở rộng</a></li>
+      <li><a href="#s9">Trả lời câu hỏi tự kiểm tra</a></li>
+      <li><a href="#s10">Chạy và triển khai</a></li>
+    </ol>
+  </nav>
+
+  <section id="s1">
+    <h2><span class="num">1.</span>Kiến trúc và cấu trúc thư mục</h2>
+    <p>Trình duyệt tải <code>frontend/index.html</code> (React 18 qua CDN, Babel standalone, Axios). Mọi lời gọi API đi qua một Axios instance: request interceptor gắn <code>Authorization: Bearer</code>, response interceptor chuẩn hóa lỗi về dạng <code>{ status, code, message, details }</code> và xử lý 401 tập trung. Backend Express nhận request, CORS chỉ cho các origin trong <code>CORS_ORIGINS</code>, rồi đi qua chuỗi <b>xác thực → phân quyền → nạp tài nguyên → xử lý</b>.</p>
+<pre><code>ex3-fullstack-rbac/
+├── backend/
+│   ├── server.js            createApp(): CORS, express.json, routes, 404 JSON, error handler
+│   ├── seed.js              10 quyền, 5 vai trò, 6 người dùng
+│   ├── models/              Permission.js, Role.js, User.js
+│   ├── middleware/auth.js   authenticate (JWT + tra quyền từ CSDL), requirePermission(...codes)
+│   ├── routes/              auth.js, users.js, roles.js, permissions.js
+│   ├── utils/http.js        fail(), detail(), allow-list, parsePaging/parseSort, escapeRegex, userView/roleView
+│   ├── utils/rbac.js        missingPermissions(), isLastSuperAdmin()
+│   └── test/run-e2e.js      MongoDB in-memory + seed + newman
+├── frontend/index.html
+├── postman/rbac.postman_collection.json
+└── screenshots/</code></pre>
+  </section>
+
+  <section id="s2">
+    <h2><span class="num">2.</span>Mô hình RBAC và dữ liệu mẫu</h2>
+    <p><code>User.roles</code> là mảng ObjectId tham chiếu <code>Role</code>; <code>Role.permissions</code> là mảng mã quyền. Quyền hiệu lực của người dùng là hợp các quyền của mọi vai trò, được tính lại từ CSDL ở mỗi request. Mỗi endpoint khai báo <i>quyền</i> cần có (<code>requirePermission("users:create")</code>), không so sánh tên vai trò.</p>
+    <div class="table-wrap">
+      <table class="matrix">
+        <thead><tr><th>Permission</th><th>super-admin</th><th>user-manager</th><th>auditor</th><th>member</th><th>tro-giang (tự tạo)</th></tr></thead>
+        <tbody>
+          <tr><td><code>users:read</code></td><td>✔</td><td>✔</td><td>✔</td><td></td><td>✔</td></tr>
+          <tr><td><code>users:create</code></td><td>✔</td><td>✔</td><td></td><td></td><td></td></tr>
+          <tr><td><code>users:update</code></td><td>✔</td><td>✔</td><td></td><td></td><td></td></tr>
+          <tr><td><code>users:delete</code></td><td>✔</td><td></td><td></td><td></td><td></td></tr>
+          <tr><td><code>roles:read</code></td><td>✔</td><td>✔</td><td>✔</td><td></td><td>✔</td></tr>
+          <tr><td><code>roles:create/update/delete</code></td><td>✔</td><td></td><td></td><td></td><td></td></tr>
+          <tr><td><code>roles:assign</code></td><td>✔</td><td>✔</td><td></td><td></td><td></td></tr>
+          <tr><td><code>permissions:read</code></td><td>✔</td><td>✔</td><td>✔</td><td></td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>Dữ liệu tối thiểu (seed.js)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Họ tên</th><th>Email</th><th>Vai trò</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Phan Hoàng Vũ</td><td>20235462@sis.hust.edu.vn</td><td>super-admin</td></tr>
+          <tr><td>2</td><td>Thành viên nhóm 1</td><td>thanhvien1@sis.hust.edu.vn</td><td>user-manager</td></tr>
+          <tr><td>3</td><td>Thành viên nhóm 2</td><td>thanhvien2@sis.hust.edu.vn</td><td>auditor</td></tr>
+          <tr><td>4–6</td><td>Bạn bên cạnh 1–3</td><td>banbencanh{1..3}@sis.hust.edu.vn</td><td>member (bạn số 2 có thêm <code>tro-giang</code>)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="s3">
+    <h2><span class="num">3.</span>Backend: endpoint đã cài đặt</h2>
+    <p>Base URL <code>/api/v1</code>. Danh sách trả <code>{ data, meta }</code>; một tài nguyên trả chính đối tượng (trường <code>id</code>, không có <code>_id</code>, <code>__v</code>, <code>passwordHash</code>); thao tác không cần dữ liệu trả <span class="sc">204</span> không có body; mọi lỗi có dạng <code>{ error: { code, message, details? } }</code>.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Method</th><th>URI</th><th>Permission</th><th>OK</th><th>Lỗi đặc thù</th></tr></thead>
+        <tbody>
+          <tr><td>A1</td><td><span class="m">POST</span></td><td class="nowrap">/auth/tokens</td><td>công khai</td><td class="sc">200</td><td>400, 401 INVALID_CREDENTIALS, 403 ACCOUNT_LOCKED, 429</td></tr>
+          <tr><td>M1</td><td><span class="m">GET</span></td><td>/me</td><td>đã đăng nhập</td><td class="sc">200</td><td></td></tr>
+          <tr><td>U1</td><td><span class="m">GET</span></td><td>/users</td><td>users:read</td><td class="sc">200</td><td>400 INVALID_QUERY_PARAMETER</td></tr>
+          <tr><td>U2</td><td><span class="m">POST</span></td><td>/users</td><td>users:create</td><td class="sc">201</td><td>400 VALIDATION_ERROR / ROLE_NOT_FOUND, 403 FORBIDDEN / PRIVILEGE_ESCALATION, 409</td></tr>
+          <tr><td>U3</td><td><span class="m">GET</span></td><td>/users/:userId</td><td>users:read</td><td class="sc">200</td><td>404 USER_NOT_FOUND</td></tr>
+          <tr><td>U4</td><td><span class="m">PATCH</span></td><td>/users/:userId</td><td>users:update</td><td class="sc">200</td><td>400, 403 SELF_ACTION_FORBIDDEN, 404, 409 EMAIL_ALREADY_EXISTS / LAST_SUPER_ADMIN</td></tr>
+          <tr><td>U5</td><td><span class="m">DELETE</span></td><td>/users/:userId</td><td>users:delete</td><td class="sc">204</td><td>403, 404, 409 LAST_SUPER_ADMIN</td></tr>
+          <tr><td>UR1</td><td><span class="m">GET</span></td><td class="nowrap">/users/:userId/roles</td><td>users:read</td><td class="sc">200</td><td>404</td></tr>
+          <tr><td>UR2</td><td><span class="m">PUT</span></td><td class="nowrap">/users/:userId/roles/:roleId</td><td>roles:assign</td><td class="sc">204</td><td>403 PRIVILEGE_ESCALATION, 404</td></tr>
+          <tr><td>UR3</td><td><span class="m">DELETE</span></td><td class="nowrap">/users/:userId/roles/:roleId</td><td>roles:assign</td><td class="sc">204</td><td>403 SELF_ACTION_FORBIDDEN / PRIVILEGE_ESCALATION, 404, 409</td></tr>
+          <tr><td>R1</td><td><span class="m">GET</span></td><td>/roles</td><td>roles:read</td><td class="sc">200</td><td>400</td></tr>
+          <tr><td>R2</td><td><span class="m">POST</span></td><td>/roles</td><td>roles:create</td><td class="sc">201</td><td>400 VALIDATION_ERROR / PERMISSION_NOT_FOUND, 403, 409 ROLE_CODE_EXISTS</td></tr>
+          <tr><td>R3</td><td><span class="m">GET</span></td><td>/roles/:roleId</td><td>roles:read</td><td class="sc">200</td><td>404 ROLE_NOT_FOUND</td></tr>
+          <tr><td>R4</td><td><span class="m">PATCH</span></td><td>/roles/:roleId</td><td>roles:update</td><td class="sc">200</td><td>400 FIELD_NOT_ALLOWED, 404</td></tr>
+          <tr><td>R5</td><td><span class="m">DELETE</span></td><td>/roles/:roleId</td><td>roles:delete</td><td class="sc">204</td><td>404, 409 SYSTEM_ROLE_PROTECTED / ROLE_IN_USE</td></tr>
+          <tr><td>RP1</td><td><span class="m">GET</span></td><td class="nowrap">/roles/:roleId/permissions</td><td>roles:read</td><td class="sc">200</td><td>404</td></tr>
+          <tr><td>RP2</td><td><span class="m">PUT</span></td><td class="nowrap">/roles/:roleId/permissions</td><td>roles:update</td><td class="sc">200</td><td>400, 403, 404, 409 SYSTEM_ROLE_PROTECTED</td></tr>
+          <tr><td>P1</td><td><span class="m">GET</span></td><td>/permissions</td><td>permissions:read</td><td class="sc">200</td><td>304 khi ETag khớp</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>Một số điểm cài đặt</h3>
+    <ul>
+      <li><b>Allow-list</b> ở mọi POST/PATCH/PUT bằng <code>notAllowedFields()</code>: gửi <code>status</code>, <code>isAdmin</code>, <code>roles</code>… → <span class="sc">400</span> với <code>issue: "FIELD_NOT_ALLOWED"</code> (chống mass assignment).</li>
+      <li><b>Validate trong route</b> trước khi ghi, gom mọi lỗi vào <code>details[]</code> (email, họ tên, phone E.164, mật khẩu mạnh, roleIds là mảng ObjectId). Validator của schema vẫn chạy khi <code>save()</code> làm lớp bảo vệ thứ hai.</li>
+      <li><b>ObjectId sai định dạng</b> (<code>/users/abc</code>) được kiểm tra bằng <code>isObjectId()</code> trong <code>loadUser/loadRole</code> → <span class="sc">404</span>, không để Mongoose ném CastError thành 500.</li>
+      <li><b>GET /users</b>: <code>Promise.all([find, countDocuments])</code>, sort thêm <code>_id: 1</code> để phân trang ổn định, <code>escapeRegex(q)</code> trước khi đưa vào <code>$regex</code>, không bao giờ trả người dùng <code>deleted</code>.</li>
+      <li><b>Error handler chung</b>: JSON hỏng → <code>MALFORMED_JSON</code>; trùng unique index (11000) → phân biệt <code>EMAIL_ALREADY_EXISTS</code> / <code>ROLE_CODE_EXISTS</code> theo <code>err.keyPattern</code>; lỗi khác → 500 với thông điệp chung, chi tiết chỉ ghi log.</li>
+      <li><b>JWT</b> chỉ chứa <code>sub</code>, ký HS256, chỉ chấp nhận thuật toán HS256 khi verify; response đăng nhập và <code>/me</code> có <code>Cache-Control: no-store</code>.</li>
+    </ul>
+  </section>
+
+  <section id="s4">
+    <h2><span class="num">4.</span>Backend: quy tắc nghiệp vụ</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Mã</th><th>Cách xử lý trong code</th><th>Test</th></tr></thead>
+        <tbody>
+          <tr><td>BR-01</td><td><code>User.exists({ email })</code> không lọc theo status nên email của tài khoản đã xóa mềm vẫn bị chặn; <code>Role.exists({ code })</code>; unique index là lưới an toàn.</td><td>T07, T19</td></tr>
+          <tr><td>BR-02</td><td><code>missingPermissions(codes, req.permissions)</code>: khi gán/gỡ vai trò (quyền của vai trò), khi tạo user kèm <code>roleIds</code>, khi tạo vai trò, và khi thay bộ quyền (chỉ xét <i>phần thay đổi</i>: thêm vào và bớt đi).</td><td>T09, T14</td></tr>
+          <tr><td>BR-03</td><td>So sánh <code>req.target._id</code> với <code>req.user._id</code> khi khóa, xóa, gỡ vai trò → 403 SELF_ACTION_FORBIDDEN.</td><td>T12, X02, X03</td></tr>
+          <tr><td>BR-04</td><td><code>isLastSuperAdmin(user)</code>: user đang active, có vai trò super-admin và không còn ai khác active mang vai trò đó → 409 khi khóa, xóa hoặc gỡ super-admin.</td><td>X01</td></tr>
+          <tr><td>BR-05</td><td><code>role.isSystem</code> → 409 SYSTEM_ROLE_PROTECTED ở DELETE và PUT permissions; trường <code>isSystem</code>, <code>code</code> là <code>immutable</code>.</td><td>T20, X07</td></tr>
+          <tr><td>BR-06</td><td><code>countUsers(roleId)</code> (người dùng chưa xóa) &gt; 0 → 409 ROLE_IN_USE.</td><td>T21</td></tr>
+          <tr><td>BR-07</td><td><code>authenticate</code> đọc user và <code>populate("roles")</code> ở mỗi request; token không chứa quyền.</td><td>T15</td></tr>
+          <tr><td>BR-08</td><td>Đăng nhập: tài khoản <code>deleted</code> không được tìm thấy (401), <code>locked</code> → 403 ACCOUNT_LOCKED; token của tài khoản không còn active → 401.</td><td>T17c, X20</td></tr>
+          <tr><td>BR-09</td><td>Quyền chỉ lấy từ CSDL theo <code>sub</code> của token đã ký; không đọc role từ body hay header.</td><td>T23</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="s5">
+    <h2><span class="num">5.</span>Frontend</h2>
+<pre><code>App (me, tab, toast)
+├── LoginPage            POST /auth/tokens → lưu token (sessionStorage) → GET /me
+├── Header + Tabs        tab theo me.permissions
+├── UsersPage            fetchUsers() gọi lại sau MỌI thao tác
+│   ├── SearchBar        debounce 400ms, chỉ gửi q khi ≥ 2 ký tự
+│   ├── lọc trạng thái / vai trò (roles:read)
+│   ├── UserTable        STT liên tục theo trang, "(bạn)", Khóa/Xóa disabled cho chính mình
+│   ├── Pagination       5/10/20, Prev/Next disabled ở đầu/cuối
+│   ├── UserModal        validate, chuẩn hóa, PATCH chỉ trường thay đổi, lỗi details dưới từng ô
+│   └── RoleAssignModal  so sánh ban đầu → PUT/DELETE song song bằng Promise.allSettled
+├── RolesPage            Promise.all(GET /roles, GET /permissions)
+│   └── RoleModal        checkbox nhóm theo resource; PATCH rồi PUT permissions
+├── MyProfile            hồ sơ, quyền hiệu lực; sửa thông tin (PATCH /me), đổi mật khẩu
+└── Toast                tự ẩn sau 4 giây</code></pre>
+    <h3>Hiển thị theo quyền</h3>
+    <p>Hàm <code>can(me, perm)</code> quyết định ẩn/hiện đúng bảng mục II.4.2. Checkbox vai trò/quyền vượt quyền người đang đăng nhập bị <i>disabled</i> kèm ghi chú; vai trò hệ thống khóa toàn bộ checkbox quyền. Ẩn nút chỉ cải thiện trải nghiệm; ảnh ở mục 6 cho thấy member gọi <code>fetch</code> trực tiếp vẫn bị backend trả 403.</p>
+    <h3>Xử lý lỗi</h3>
+    <ul>
+      <li><span class="sc">400</span>: <code>details[].message</code> hiển thị dưới ô theo <code>details[].field</code>; <code>EMAIL_ALREADY_EXISTS</code> dưới ô Email, <code>ROLE_CODE_EXISTS</code> dưới ô Mã.</li>
+      <li><span class="sc">401</span> (ngoài đăng nhập): interceptor xóa token, phát sự kiện <code>auth:expired</code>, App về màn hình đăng nhập và báo “Phiên đăng nhập đã hết hạn”.</li>
+      <li><span class="sc">403</span>: toast đỏ với thông điệp server và tải lại <code>/me</code> để đồng bộ quyền. <span class="sc">404</span>: toast và tải lại danh sách. <span class="sc">409</span>: toast đỏ thông điệp server.</li>
+      <li>Lỗi mạng/CORS/timeout: “Không kết nối được máy chủ…”. Nút Lưu bị disabled khi đang gửi; xóa dòng cuối của trang cuối tự lùi trang.</li>
+      <li>Responsive: breakpoint 768px, bảng cuộn ngang, modal 460px / 95%, nút tối thiểu 44×44px trên mobile.</li>
+    </ul>
+  </section>
+
+  <section id="s6">
+    <h2><span class="num">6.</span>Kết quả kiểm thử</h2>
+    <p>Postman collection gồm 4 nhóm: chuẩn bị (đăng nhập 4 vai trò, lấy id), kiểm thử Bước 1 (mục 1.10), T01–T24 và 21 kiểm thử bổ sung. Mỗi request có test kiểm tra mã trạng thái và <code>error.code</code>. Lệnh <code>npm test</code> chạy toàn bộ collection bằng newman trên MongoDB in-memory vừa seed.</p>
+    <div class="stats">
+      <div><strong>66</strong><span>request</span></div>
+      <div><strong>137</strong><span>assertion</span></div>
+      <div><strong>0</strong><span>thất bại</span></div>
+      <div><strong>~6 s</strong><span>thời gian chạy</span></div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Request</th><th>Token</th><th>Kỳ vọng</th><th>Kết quả</th></tr></thead>
+        <tbody>
+          <tr><td>T01</td><td>GET /users</td><td>không có</td><td>401 UNAUTHENTICATED</td><td class="pass">Đạt</td></tr>
+          <tr><td>T02</td><td>GET /users</td><td>member</td><td>403 FORBIDDEN</td><td class="pass">Đạt</td></tr>
+          <tr><td>T03</td><td>GET /users?page=2&amp;limit=3&amp;sort=fullName</td><td>auditor</td><td>200, meta đúng</td><td class="pass">Đạt</td></tr>
+          <tr><td>T04</td><td>GET /users?q=nguyen&amp;status=active</td><td>auditor</td><td>200, chỉ bản ghi khớp</td><td class="pass">Đạt</td></tr>
+          <tr><td>T05</td><td>GET /users?limit=500</td><td>auditor</td><td>400 INVALID_QUERY_PARAMETER</td><td class="pass">Đạt</td></tr>
+          <tr><td>T06</td><td>POST /users hợp lệ</td><td>user-manager</td><td>201, Location, không có passwordHash</td><td class="pass">Đạt</td></tr>
+          <tr><td>T07</td><td>POST /users trùng email</td><td>user-manager</td><td>409 EMAIL_ALREADY_EXISTS</td><td class="pass">Đạt</td></tr>
+          <tr><td>T08</td><td>POST /users mật khẩu 123</td><td>user-manager</td><td>400 WEAK_PASSWORD</td><td class="pass">Đạt</td></tr>
+          <tr><td>T09</td><td>POST /users kèm roleIds [super-admin]</td><td>user-manager</td><td>403 PRIVILEGE_ESCALATION</td><td class="pass">Đạt</td></tr>
+          <tr><td>T10</td><td>PATCH /users/:id { phone }</td><td>user-manager</td><td>200, trường khác giữ nguyên</td><td class="pass">Đạt</td></tr>
+          <tr><td>T11</td><td>PATCH /users/:id { roles }</td><td>user-manager</td><td>400 FIELD_NOT_ALLOWED</td><td class="pass">Đạt</td></tr>
+          <tr><td>T12</td><td>PATCH /users/&lt;mình&gt; { status: locked }</td><td>user-manager</td><td>403 SELF_ACTION_FORBIDDEN</td><td class="pass">Đạt</td></tr>
+          <tr><td>T13</td><td>PUT /users/:id/roles/&lt;auditor&gt; × 2</td><td>user-manager</td><td>204, 204; không trùng</td><td class="pass">Đạt</td></tr>
+          <tr><td>T14</td><td>PUT /users/:id/roles/&lt;super-admin&gt;</td><td>user-manager</td><td>403 PRIVILEGE_ESCALATION</td><td class="pass">Đạt</td></tr>
+          <tr><td>T15</td><td>Gỡ user-manager của A, A gọi GET /users bằng token cũ</td><td>A</td><td>403 ngay</td><td class="pass">Đạt</td></tr>
+          <tr><td>T16</td><td>DELETE /users/:id</td><td>user-manager</td><td>403 FORBIDDEN</td><td class="pass">Đạt</td></tr>
+          <tr><td>T17</td><td>DELETE /users/:id → GET → đăng nhập</td><td>super-admin</td><td>204 → 404 → 401</td><td class="pass">Đạt</td></tr>
+          <tr><td>T18</td><td>GET /users/abc</td><td>super-admin</td><td>404 USER_NOT_FOUND</td><td class="pass">Đạt</td></tr>
+          <tr><td>T19</td><td>POST /roles mã trùng</td><td>super-admin</td><td>409 ROLE_CODE_EXISTS</td><td class="pass">Đạt</td></tr>
+          <tr><td>T20</td><td>PUT /roles/&lt;member&gt;/permissions</td><td>super-admin</td><td>409 SYSTEM_ROLE_PROTECTED</td><td class="pass">Đạt</td></tr>
+          <tr><td>T21</td><td>DELETE /roles/&lt;tro-giang đang dùng&gt;</td><td>super-admin</td><td>409 ROLE_IN_USE</td><td class="pass">Đạt</td></tr>
+          <tr><td>T22</td><td>PUT /roles/:id/permissions có users:fly</td><td>super-admin</td><td>400 PERMISSION_NOT_FOUND</td><td class="pass">Đạt</td></tr>
+          <tr><td>T23</td><td>Header X-User-Role: admin</td><td>member</td><td>403</td><td class="pass">Đạt</td></tr>
+          <tr><td>T24</td><td>POST /users JSON hỏng</td><td>user-manager</td><td>400 MALFORMED_JSON</td><td class="pass">Đạt</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Kiểm thử bổ sung (đều đạt): khóa super-admin cuối cùng (409), tự gỡ vai trò / tự xóa (403), <code>sort=password&amp;q=a</code> trả 2 details, <code>q=(((</code> không gây 500, PATCH vai trò gửi <code>permissions</code> (400), xóa vai trò hệ thống (409), vòng đời vai trò tùy chỉnh (201 → 200 → 204), ETag/304, endpoint không tồn tại (404 JSON), đăng nhập tài khoản bị khóa (403 ACCOUNT_LOCKED).</p>
+    <h3>Kiểm thử tích hợp Frontend</h3>
+    <p>Chạy bằng trình duyệt Edge headless (Playwright) với backend thật trên CSDL in-memory:</p>
+    <ul>
+      <li>Đăng nhập lần lượt member, auditor, user-manager, super-admin: tab và nút đúng bảng II.4.2 (member chỉ thấy “Hồ sơ của tôi”; auditor không có nút thao tác; user-manager không có nút Xóa; dòng “(bạn)” có Khóa disabled).</li>
+      <li>Thêm người dùng: validate rỗng, email trùng hiển thị dưới ô Email, tạo thành công kèm vai trò; tìm “nguyen” (debounce); sửa; khóa; gán/gỡ vai trò; phân trang (trang 2 bắt đầu từ STT 6); xóa.</li>
+      <li>Vai trò: mã trùng hiển thị dưới ô Mã, tạo/sửa (PATCH + PUT permissions)/xóa vai trò tùy chỉnh; vai trò hệ thống khóa checkbox; xóa vai trò đang dùng hiện thông điệp 409.</li>
+      <li>Xóa token trong sessionStorage rồi thao tác → về màn hình đăng nhập, toast “Phiên đăng nhập đã hết hạn”.</li>
+      <li>Member gọi <code>fetch("POST /users")</code> từ Console → <span class="sc">403</span> <code>FORBIDDEN</code>.</li>
+    </ul>
+  </section>
+
+  <section id="s7">
+    <h2><span class="num">7.</span>Ảnh chụp giao diện</h2>
+    <div class="shots">
+      <figure class="wide"><img src="screenshots/ui-sa.png" alt="Giao diện super-admin"><figcaption>super-admin: đủ nút Thêm, Sửa, Vai trò, Khóa, Xóa</figcaption></figure>
+      <figure><img src="screenshots/ui-um.png" alt="Giao diện user-manager"><figcaption>user-manager: không có nút Xóa; dòng “(bạn)” khóa nút Khóa</figcaption></figure>
+      <figure><img src="screenshots/ui-auditor.png" alt="Giao diện auditor"><figcaption>auditor: chỉ xem, không có cột thao tác</figcaption></figure>
+      <figure><img src="screenshots/ui-member.png" alt="Giao diện member"><figcaption>member: chỉ có tab Hồ sơ của tôi</figcaption></figure>
+      <figure><img src="screenshots/roles-sa.png" alt="Tab vai trò"><figcaption>Tab Vai trò (super-admin)</figcaption></figure>
+      <figure><img src="screenshots/modal-assign.png" alt="Modal gán vai trò"><figcaption>Modal gán vai trò</figcaption></figure>
+      <figure><img src="screenshots/modal-role.png" alt="Modal vai trò"><figcaption>Modal vai trò: lỗi 409 dưới ô Mã, quyền nhóm theo resource</figcaption></figure>
+      <figure><img src="screenshots/modal-validate.png" alt="Validate"><figcaption>Validation phía Frontend</figcaption></figure>
+      <figure><img src="screenshots/login-error.png" alt="Đăng nhập sai"><figcaption>Đăng nhập sai: thông điệp từ server</figcaption></figure>
+      <figure><img src="screenshots/mobile-um.png" alt="Mobile"><figcaption>Mobile 390px: bảng cuộn ngang, nút 44px</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="s8">
+    <h2><span class="num">8.</span>Phần mở rộng</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Hạng mục</th><th>Cài đặt</th></tr></thead>
+        <tbody>
+          <tr><td>Giới hạn đăng nhập sai</td><td>5 lần sai cho một email trong 15 phút → <span class="sc">429</span> <code>TOO_MANY_LOGIN_ATTEMPTS</code> kèm header <code>Retry-After</code> (bộ nhớ trong tiến trình).</td></tr>
+          <tr><td>PATCH /me, PUT /me/password</td><td>Tự sửa họ tên, số điện thoại; đổi mật khẩu cần mật khẩu hiện tại (sai → 400 có details, không dùng 401 để không bị đăng xuất). Có giao diện trong tab Hồ sơ.</td></tr>
+          <tr><td>GET /users/:userId/permissions</td><td>Quyền hiệu lực và <code>sources</code> (vai trò nào cấp quyền đó). Cần users:read và roles:read.</td></tr>
+          <tr><td>GET /roles/:roleId/users</td><td>Người dùng đang mang vai trò, có phân trang.</td></tr>
+          <tr><td>ETag / 304</td><td>Express tự sinh ETag cho <code>res.json</code>; <code>GET /permissions</code> đặt <code>Cache-Control: private, no-cache</code> để trình duyệt hỏi lại và nhận 304 khi danh mục không đổi.</td></tr>
+          <tr><td>Triển khai online</td><td>Frontend trên GitHub Pages, backend trên Render (<code>render.yaml</code>), CSDL MongoDB Atlas.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="s9">
+    <h2><span class="num">9.</span>Trả lời câu hỏi tự kiểm tra</h2>
+    <dl class="qa">
+      <dt>Vì sao sai email và sai mật khẩu phải trả cùng một thông điệp?</dt>
+      <dd>Nếu thông điệp khác nhau, kẻ tấn công dò được email nào đã đăng ký (user enumeration) rồi tập trung đoán mật khẩu cho các email đó. Cùng mã 401 và cùng thông điệp không tiết lộ email có tồn tại hay không.</dd>
+      <dt>Vì sao xóa mềm thay vì <code>findByIdAndDelete()</code>?</dt>
+      <dd>Giữ lại bản ghi để truy vết nhật ký thao tác, không làm hỏng các tham chiếu tới người dùng, có thể khôi phục khi xóa nhầm, và giữ email đã dùng để không bị cấp lại cho người khác (BR-01).</dd>
+      <dt>Vì sao dùng PATCH chứ không phải PUT để cập nhật người dùng?</dt>
+      <dd>PUT có ngữ nghĩa thay thế toàn bộ tài nguyên; trường thiếu sẽ bị ghi đè. PATCH chỉ sửa trường được gửi, nên route chỉ gán <code>if (k in body)</code> rồi <code>save()</code>.</dd>
+      <dt>Vì sao gán vai trò dùng <code>PUT /users/:userId/roles/:roleId</code>?</dt>
+      <dd>URI xác định đúng một quan hệ; PUT là idempotent và <code>$addToSet</code> chỉ thêm khi chưa có, nên gọi nhiều lần vẫn 204 và không tạo bản trùng. DELETE tương tự với <code>$pull</code>.</dd>
+      <dt>Promise.all và Promise.allSettled khác nhau thế nào?</dt>
+      <dd><code>Promise.all</code> reject ngay khi có một promise lỗi và mất kết quả các promise khác; phù hợp khi mọi phần đều bắt buộc (find + count). <code>Promise.allSettled</code> chờ tất cả và cho biết từng kết quả; phù hợp với các thao tác gán/gỡ vai trò độc lập.</dd>
+      <dt>Lưu token ở sessionStorage hay localStorage?</dt>
+      <dd>Cả hai đều đọc được bằng JavaScript nên đều lộ nếu trang có lỗ hổng XSS. sessionStorage mất khi đóng tab nên thời gian token bị phơi ra ngắn hơn; localStorage tiện hơn (giữ đăng nhập qua nhiều tab, khi mở lại trình duyệt) nhưng token tồn tại lâu hơn. Phương án an toàn hơn là cookie <code>HttpOnly; Secure; SameSite</code> kết hợp chống CSRF.</dd>
+      <dt>Vì sao không nhúng quyền vào JWT?</dt>
+      <dd>Token có hiệu lực tới khi hết hạn; nếu chứa quyền thì gỡ vai trò không có tác dụng cho tới lúc đó. Tra quyền từ CSDL ở mỗi request làm thay đổi có hiệu lực ngay (T15).</dd>
+      <dt>Vì sao phân biệt 403 và 409?</dt>
+      <dd>403: người gọi không được phép (thiếu quyền, vượt quyền, tự thao tác trên mình). 409: trạng thái dữ liệu không cho phép, ai gọi cũng bị (vai trò hệ thống, vai trò đang dùng, super-admin cuối cùng, trùng dữ liệu).</dd>
+    </dl>
+  </section>
+
+  <section id="s10">
+    <h2><span class="num">10.</span>Chạy và triển khai</h2>
+<pre><code>cd ex3-fullstack-rbac/backend
+npm install
+cp .env.example .env      # MONGODB_URI, JWT_SECRET, CORS_ORIGINS
+node seed.js              # xóa và tạo lại dữ liệu mẫu
+npm start                 # http://localhost:3001/api/v1
+npm test                  # chạy 66 request Postman trên MongoDB in-memory</code></pre>
+    <p>Frontend mở bằng Live Server (<code>http://127.0.0.1:5500</code>). <code>API_BASE</code> tự chọn backend local khi trang chạy trên localhost, ngược lại dùng backend online; muốn thử với mock server của giảng viên chỉ cần đổi hằng số này.</p>
+    <p>Triển khai: MongoDB Atlas (database <code>it4409_rbac</code>), backend trên Render bằng <code>render.yaml</code> (<code>rootDir: bai-tap/ex3-fullstack-rbac/backend</code>, <code>JWT_SECRET</code> sinh tự động, <code>CORS_ORIGINS</code> gồm domain GitHub Pages), frontend trên GitHub Pages.</p>
+  </section>
+
+  <footer>Phan Hoàng Vũ · 20235462 · IT4409 Lập trình Web · 2026.1</footer>
+</div>
+</body>
+</html>
