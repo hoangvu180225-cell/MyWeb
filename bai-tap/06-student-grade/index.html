@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <title>Kết quả học tập</title>
+    <style>
+      table {
+        border-collapse: collapse;
+        width: 50vw;
+      }
+      th,
+      td {
+        border: 1px solid black;
+        padding: 0.5vw 0.5vw;
+      }
+      div {
+        margin: 1vw 1vw;
+      }
+      .good {
+        background-color: #c8f7c5;
+      }
+      .fail {
+        background-color: #f7c5c5;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section>
+        <h2>Thông tin sinh viên</h2>
+        <div>
+          <p>Họ tên: Nguyễn Văn A</p>
+          <p>MSSV: 20202020</p>
+          <p>Email: nguyenvana@sis.hust.edu.vn</p>
+        </div>
+      </section>
+      <section>
+        <h2>Kết quả học tập</h2>
+        <table id="table-result">
+          <thead>
+            <tr id="table-head">
+              <th>Học kỳ</th>
+              <th>Học phần</th>
+              <th>Tên</th>
+              <th>TC</th>
+              <th>Điểm số</th>
+              <th>Điểm chữ</th>
+            </tr>
+          </thead>
+          <tbody id="table-body"></tbody>
+        </table>
+      </section>
+      <section>
+        <div id="gpa20241"></div>
+        <div id="gpa20242"></div>
+      </section>
+      <section>
+        <div>
+          <button id="btnHighlight">Highlight</button>
+          <button id="btnGpa">GPA</button>
+          <button id="btnFilter">Filter</button>
+          <button id="btnSort">Sort</button>
+          <button id="btnReset">Reset</button>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      /* ===== DỮ LIỆU (đã cho sẵn, KHÔNG sửa) ===== */
+      const results = [
+        ["20241", "IT3170", "Thuật toán ứng dụng", "2", "2.0", "C"],
+        ["20241", "IT3090", "Cơ sở dữ liệu", "2", "3.0", "B"],
+        ["20241", "IT3150", "Project 1", "2", "4.0", "A+"],
+        ["20241", "SSH1131", "Chủ nghĩa xã hội khoa học", "2", "3.5", "B+"],
+        ["20242", "IT3931", "Project II", "2", "4.0", "A"],
+        ["20242", "IT3421", "Điện tử cho CNTT", "2", "3.5", "B+"],
+        ["20242", "ED3280", "Tâm lý học ứng dụng", "2", "4.0", "A"],
+        ["20242", "IT3120", "Phân tích và thiết kế hệ thống", "2", "3.0", "B"],
+      ];
+      // Thang điểm chữ xếp từ THẤP đến CAO (vị trí trong mảng = thứ hạng)
+      const gradeOrder = ["F", "D", "D+", "C", "C+", "B", "B+", "A", "A+"];
+
+      /* ===== PHẦN A: Hiển thị bảng ===== */
+      // `current` là danh sách đang hiển thị. Phải là BẢN SAO của results
+      // để Filter/Sort không làm hỏng dữ liệu gốc.
+      let current = /*1*/_____;
+
+      display(current);
+
+      function display(list) {
+        const tbody = document.querySelector("#table-body");
+        tbody./*2*/_____ = ""; // xóa dữ liệu cũ
+        list.forEach((result) => {
+          const tr = document./*3*/_____("tr");
+          result.forEach((v) => {
+            const td = document.createElement("td");
+            td./*4*/_____ = v; // gán chữ an toàn
+            tr./*5*/_____(td); // thêm td vào tr
+          });
+          tbody.append(tr);
+        });
+      }
+
+      /* ===== PHẦN B: Highlight =====
+         Dòng điểm A hoặc A+  -> thêm class "good"
+         Dòng điểm F          -> thêm class "fail"
+         Bấm nhiều lần phải cho cùng một kết quả. */
+      document.querySelector("#btnHighlight").addEventListener("click", () => {
+        const rows = document.querySelectorAll("#table-body /*6*/_____");
+        rows.forEach((row) => {
+          const grade = row.cells[/*7*/_____].textContent.trim(); // ô "Điểm chữ"
+          const isGood = gradeOrder.indexOf(grade) >= gradeOrder.indexOf(/*8*/_____);
+          row.classList.toggle("good", isGood);
+          row.classList.toggle("fail", grade === /*9*/_____);
+        });
+      });
+
+      /* ===== PHẦN C: GPA theo học kỳ =====
+         GPA = Σ(tín chỉ × điểm số) / Σ tín chỉ, tính trên TOÀN BỘ results. */
+      function calcGpa(semester) {
+        const rows = results.filter((r) => r[0] === /*10*/_____);
+        const credits = rows.reduce((sum, r) => sum + /*11*/_____, 0);
+        const points = rows.reduce((sum, r) => sum + Number(r[3]) * Number(r[4]), 0);
+        return /*12*/_____;
+      }
+
+      document.querySelector("#btnGpa").addEventListener("click", () => {
+        ["20241", "20242"].forEach((sem) => {
+          document.querySelector(`#gpa${sem}`).textContent =
+            `GPA ${sem}: ${calcGpa(sem)./*13*/_____(2)}`; // làm tròn 2 chữ số
+        });
+      });
+
+      /* ===== PHẦN D: Filter và Sort ===== */
+      // Filter: chỉ giữ các học phần có điểm số 4.0
+      document.querySelector("#btnFilter").addEventListener("click", () => {
+        current = results.filter((r) => Number(r[4]) /*14*/_____ 4);
+        display(current);
+      });
+
+      // Sort: sắp xếp danh sách đang hiển thị theo điểm chữ TĂNG DẦN (F ... A+)
+      document.querySelector("#btnSort").addEventListener("click", () => {
+        current = [...current].sort(
+          (a, b) => gradeOrder./*15*/_____(a[5]) - gradeOrder.indexOf(b[5])
+        );
+        display(current);
+      });
+
+      // Reset: quay về toàn bộ dữ liệu (đã cho sẵn)
+      document.querySelector("#btnReset").addEventListener("click", () => {
+        current = [...results];
+        display(current);
+      });
+    </script>
+  </body>
+</html>

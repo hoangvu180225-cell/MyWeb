@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Không tìm thấy trang</title>
+  <script>
+    // GitHub Pages trả trang này cho mọi đường dẫn không tồn tại.
+    // Chuyển các đường dẫn cũ (trước khi sắp xếp lại thư mục) sang đường dẫn mới.
+    (function () {
+      var map = {
+        "/bai tap 1 tim va sua loi css/": "/bai-tap/01-sua-loi-css/",
+        "/bai tap 2 tim va sua loi css/": "/bai-tap/02-sua-loi-css/",
+        "/bai tap 4 xay dung css/": "/bai-tap/04-xay-dung-css/",
+        "/bai tap web api rbac/": "/bai-tap/web-api-rbac/",
+        "/react-crud.html": "/bai-tap/react-crud/index.html",
+        "/bao-cao-react-crud.html": "/bai-tap/react-crud/bao-cao.html",
+        "/ex3-fullstack-rbac/": "/bai-tap/ex3-fullstack-rbac/"
+      };
+      var path = decodeURIComponent(location.pathname);
+      var lower = path.toLowerCase();
+      for (var oldPath in map) {
+        if (lower === oldPath || lower.indexOf(oldPath) === 0 || lower + "/" === oldPath) {
+          var rest = path.slice(Math.min(oldPath.length, path.length));
+          location.replace(map[oldPath] + rest + location.search + location.hash);
+          return;
+        }
+      }
+    })();
+  </script>
+  <style>
+    body { font-family: system-ui, Arial, sans-serif; color: #1f2328; display: grid; place-items: center; min-height: 100vh; margin: 0; }
+    main { text-align: center; padding: 24px; }
+    h1 { font-size: 48px; margin: 0; }
+    a { color: #0b4f8a; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>404</h1>
+    <p>Không tìm thấy trang này.</p>
+    <p><a href="/">Về trang chủ</a></p>
+  </main>
+</body>
+</html>
